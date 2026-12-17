@@ -1,0 +1,3758 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>量化五行八字排盤｜命局強弱與大運流年分析</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: #f6f5f1;
+      color: #1e293b;
+    }
+    .font-serif-tc {
+      font-family: 'Noto Serif TC', "Songti TC", "PMingLiU", serif;
+    }
+    .el-木 { color: #047857; background-color: #ecfdf5; border-color: #a7f3d0; }
+    .el-火 { color: #b91c1c; background-color: #fef2f2; border-color: #fecaca; }
+    .el-土 { color: #a16207; background-color: #fefce8; border-color: #fde68a; }
+    .el-金 { color: #475569; background-color: #f8fafc; border-color: #cbd5e1; }
+    .el-水 { color: #1d4ed8; background-color: #eff6ff; border-color: #bfdbfe; }
+
+    .text-el-木 { color: #047857; }
+    .text-el-火 { color: #b91c1c; }
+    .text-el-土 { color: #a16207; }
+    .text-el-金 { color: #475569; }
+    .text-el-水 { color: #1d4ed8; }
+
+    .tab-btn.active {
+      background-color: #1e293b;
+      color: #ffffff;
+    }
+    .bazi-table th {
+      background-color: #f1f5f9;
+      color: #334155;
+      font-weight: 600;
+      font-size: 0.78rem;
+      padding: 0.45rem 0.5rem;
+      border-bottom: 1px solid #cbd5e1;
+      white-space: nowrap;
+    }
+    .bazi-table td {
+      padding: 0.42rem 0.5rem;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.82rem;
+    }
+    .score-pos { color: #047857; font-weight: 600; }
+    .score-neg { color: #b91c1c; font-weight: 600; }
+    .score-zero { color: #64748b; }
+    .card-shadow {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-slate-900 text-amber-50 flex items-center justify-center font-serif-tc text-lg font-bold shadow-sm">
+          量
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-serif-tc text-base sm:text-lg font-bold text-slate-900 leading-tight">量化五行八字排盤</h1>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-100 text-emerald-900 border border-emerald-200">公開版</span>
+          </div>
+          <p class="text-[11px] text-slate-500 hidden sm:block">智能五行能量量化與大運流年趨勢分析</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center bg-slate-100 p-1 rounded-lg text-xs sm:text-sm font-medium" role="tablist">
+        <button id="tabBtnChart" class="tab-btn active px-3.5 py-1.5 rounded-md transition-colors" type="button">命局分析</button>
+        <button id="tabBtnLuck" class="tab-btn px-3.5 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition-colors" type="button">大運與流年趨勢</button>
+        <button id="tabBtnSave" class="tab-btn px-3.5 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition-colors" type="button">存盤與 AI 匯出</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+    <!-- ==================== PANEL 1: 命局精算 ==================== -->
+    <section id="panelChart" class="space-y-5">
+      <!-- Input Card -->
+      <div class="bg-white rounded-xl border border-slate-200 card-shadow p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <button id="inputModeSolarBtn" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-slate-900 text-white">西曆排盤 (含真太陽時)</button>
+            <button id="inputModeDirectBtn" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">直接選八字</button>
+          </div>
+          <span class="text-xs text-slate-500">輸入西曆出生時間即可自動排盤並計算大運</span>
+        </div>
+
+        <!-- Direct 4-Pillar Picker -->
+        <div id="directInputBox" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-slate-50 rounded-lg p-3 border border-slate-200/80 text-center">
+            <div class="text-xs font-semibold text-slate-500 mb-2">年柱 (45 / 45)</div>
+            <div class="flex justify-center gap-1.5">
+              <select id="yStem" class="pillar-select border border-slate-300 rounded-md px-2 py-1.5 font-serif-tc text-base font-bold bg-white"></select>
+              <select id="yBranch" class="pillar-select border border-slate-300 rounded-md px-2 py-1.5 font-serif-tc text-base font-bold bg-white"></select>
+            </div>
+          </div>
+          <div class="bg-amber-50/50 rounded-lg p-3 border border-amber-200/80 text-center">
+            <div class="text-xs font-semibold text-amber-800 mb-2">月柱 (55 / 月令100)</div>
+            <div class="flex justify-center gap-1.5">
+              <select id="mStem" class="pillar-select border border-slate-300 rounded-md px-2 py-1.5 font-serif-tc text-base font-bold bg-white"></select>
+              <select id="mBranch" class="pillar-select border border-slate-300 rounded-md px-2 py-1.5 font-serif-tc text-base font-bold bg-white"></select>
+            </div>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-3 border border-slate-200/80 text-center">
+            <div class="text-xs font-semibold text-slate-500 mb-2">日柱 (日元0 / 55)</div>
+            <div class="flex justify-center gap-1.5">
+              <select id="dStem" class="pillar-select border border-slate-300 rounded-md px-2 py-1.5 font-serif-tc text-base font-bold bg-white"></select>
+              <select id="dBranch" class="pillar-select border border-slate-300 rounded-md px-2 py-1.5 font-serif-tc text-base font-bold bg-white"></select>
+            </div>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-3 border border-slate-200/80 text-center">
+            <div class="text-xs font-semibold text-slate-500 mb-2">時柱 (50 / 50)</div>
+            <div class="flex justify-center gap-1.5">
+              <select id="hStem" class="pillar-select border border-slate-300 rounded-md px-2 py-1.5 font-serif-tc text-base font-bold bg-white"></select>
+              <select id="hBranch" class="pillar-select border border-slate-300 rounded-md px-2 py-1.5 font-serif-tc text-base font-bold bg-white"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Solar Date Picker -->
+        <div id="solarInputBox" class="space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 items-end">
+            <div>
+              <label class="block text-xs text-slate-500 mb-1">西曆年 (1900-2100)</label>
+              <input id="solYear" type="number" min="1900" max="2100" value="1990" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-500 mb-1">月</label>
+              <input id="solMonth" type="number" min="1" max="12" value="5" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-500 mb-1">日</label>
+              <input id="solDay" type="number" min="1" max="31" value="15" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-500 mb-1">時 (0-23)</label>
+              <input id="solHour" type="number" min="0" max="23" value="10" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-500 mb-1">分 (0-59)</label>
+              <input id="solMin" type="number" min="0" max="59" value="30" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-500 mb-1">性別 (排大運)</label>
+              <select id="solGender" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white">
+                <option value="M">男命 (乾造)</option>
+                <option value="F" selected>女命 (坤造)</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input id="useTrueSolar" type="checkbox" checked class="rounded border-slate-300" />
+                <span class="font-medium text-slate-700">啟用真太陽時校正</span>
+              </label>
+              <select id="citySelect" class="border border-slate-300 rounded-md px-2 py-1 text-xs bg-white">
+                <option value="114.17,8">香港 (114.17°E, UTC+8)</option>
+                <option value="121.56,8">台北 (121.56°E, UTC+8)</option>
+                <option value="116.40,8">北京 (116.40°E, UTC+8)</option>
+                <option value="121.47,8">上海 (121.47°E, UTC+8)</option>
+                <option value="113.26,8">廣州 (113.26°E, UTC+8)</option>
+                <option value="104.07,8">成都 (104.07°E, UTC+8)</option>
+                <option value="103.82,8">新加坡 (103.82°E, UTC+8)</option>
+                <option value="120.00,8">標準東八區 (120.00°E)</option>
+              </select>
+              <span id="trueSolarInfo" class="text-slate-500"></span>
+            </div>
+            <button id="btnConvertSolar" type="button" class="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium transition">
+              立即排盤並計算
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual 4-Pillar Banner + Core KPIs -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Traditional Right-to-Left Bazi Display (時 日 月 年) -->
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 card-shadow p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">八字命盤 (由右至左：年、月、日、時)</span>
+            <span id="caseBadge" class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-medium hidden"></span>
+          </div>
+          <div id="baziVisualGrid" class="grid grid-cols-4 gap-2 text-center"></div>
+          <div id="eventSummaryBar" class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap gap-1.5 text-xs"></div>
+        </div>
+
+        <!-- Score Summary & Structure Judgment -->
+        <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 card-shadow p-4 flex flex-col justify-between space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="rounded-lg bg-slate-50 border border-slate-200/80 p-3">
+              <div class="text-[11px] text-slate-500">命局總得分 (M) <span class="text-slate-400">正=旺 / 負=弱</span></div>
+              <div id="kpiTotal" class="text-2xl font-bold mt-0.5">--</div>
+              <div id="kpiSubRaw" class="text-[11px] text-slate-500 mt-0.5"></div>
+            </div>
+            <div class="rounded-lg bg-slate-50 border border-slate-200/80 p-3">
+              <div class="text-[11px] text-slate-500">格局判定 <span class="text-slate-400">依 |M| 界線</span></div>
+              <div id="kpiPattern" class="text-lg font-bold mt-1 text-slate-900">--</div>
+              <div id="kpiThreshold" class="text-[11px] text-slate-500 mt-0.5">正格≤210｜假從≤260｜真從&gt;260</div>
+            </div>
+            <div class="rounded-lg bg-emerald-50/70 border border-emerald-200 p-3">
+              <div class="text-[11px] text-emerald-800 font-medium">建議用神 (喜)</div>
+              <div id="kpiXi" class="text-base font-bold text-emerald-900 mt-1">--</div>
+              <div id="kpiXiNote" class="text-[11px] text-emerald-700 mt-0.5"></div>
+            </div>
+            <div class="rounded-lg bg-rose-50/70 border border-rose-200 p-3">
+              <div class="text-[11px] text-rose-800 font-medium">忌神 (忌)</div>
+              <div id="kpiJi" class="text-base font-bold text-rose-900 mt-1">--</div>
+              <div id="kpiJiNote" class="text-[11px] text-rose-700 mt-0.5"></div>
+            </div>
+          </div>
+
+          <!-- Score Bar (Visual Scale -300 to +300) -->
+          <div class="bg-slate-50 rounded-lg p-3 border border-slate-200/80">
+            <div class="flex justify-between text-[11px] text-slate-500 mb-1.5">
+              <span>真從弱 (-260)</span>
+              <span>假從弱 (-210)</span>
+              <span class="font-semibold text-slate-700">中和 (0)</span>
+              <span>假從強 (+210)</span>
+              <span>真從強 (+260)</span>
+            </div>
+            <div class="relative h-3 bg-gradient-to-r from-rose-300 via-slate-200 to-emerald-300 rounded-full overflow-hidden">
+              <div class="absolute top-0 bottom-0 left-[11.1%] w-px bg-rose-700/50"></div>
+              <div class="absolute top-0 bottom-0 left-[19.4%] w-px bg-rose-600/50"></div>
+              <div class="absolute top-0 bottom-0 left-1/2 w-0.5 bg-slate-700"></div>
+              <div class="absolute top-0 bottom-0 left-[80.6%] w-px bg-emerald-600/50"></div>
+              <div class="absolute top-0 bottom-0 left-[88.9%] w-px bg-emerald-700/50"></div>
+              <div id="scorePointer" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-slate-900 border-2 border-white shadow transition-all duration-300" style="left: 50%;"></div>
+            </div>
+            <div class="flex flex-wrap justify-between items-center mt-2 text-xs text-slate-600 gap-2">
+              <div id="breakdownText">天干: -- | 月令: -- | 其餘地支: --</div>
+              <div id="flowHint" class="text-slate-500"></div>
+            </div>
+          </div>
+
+          <!-- Qualitative / Chemical Notes -->
+          <div id="chemicalNotes" class="flex flex-wrap gap-1.5 text-xs"></div>
+          <!-- Quick Save & AI Export Actions -->
+          <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-slate-500">完成排盤後，可一鍵存盤或匯出完整量化數據給任何 AI 深度批斷：</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnQuickSave" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium transition">💾 存盤管理</button>
+              <button id="btnQuickCopyAi" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-medium transition">✨ 複製 AI 批命報告</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Book-Based Natal Interpretation Panel -->
+      <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-bold">本命數值批命解讀</span>
+            <span class="text-[11px] text-slate-300">依五行能量總分、格局界線與十神結構綜合分析</span>
+          </div>
+          <span id="natalLevelBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/15 text-amber-200">--</span>
+        </div>
+        <div id="natalReadingPanel" class="p-4 grid grid-cols-1 lg:grid-cols-3 gap-3.5 text-xs leading-relaxed"></div>
+      </div>
+
+      <!-- Collapsible Advanced Calculation Tables for Public Users -->
+      <details class="group bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+        <summary class="cursor-pointer select-none px-4 py-3 bg-slate-50 hover:bg-slate-100 transition flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-700">
+          <span>展開進階五行計分明細表（天干、地支藏干、沖合與得根透干數值）</span>
+          <span class="text-xs text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+        </summary>
+        <div class="p-4 space-y-4 border-t border-slate-200">
+          <div class="bg-slate-100/90 border border-slate-200 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-600">
+            <span class="font-bold text-slate-800">計分名詞速查：</span>
+            <span><b>本分</b>：比劫+100、印星+80、食傷-45、財星-60、官殺-75</span>
+            <span><b>位調 / 比位調</b>：按位置權重折算（年45、月干55、月令100、日支55、時50）及地支藏干佔比</span>
+            <span><b>沖合</b>：化局按新五行重算，不化沖合按比例折損</span>
+            <span><b>得根 / 透干</b>：依柱距 [1.0 / 0.8 / 0.6 / 0.4] 疊加增值</span>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <!-- Stem Scoring Table -->
+        <div class="xl:col-span-5 bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-800">天干計分明細表</h2>
+            <span id="stemTableSumBadge" class="text-xs font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-800">--</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left bazi-table">
+              <thead>
+                <tr>
+                  <th>天干</th>
+                  <th>十神</th>
+                  <th>本分</th>
+                  <th>位調</th>
+                  <th>沖合</th>
+                  <th>得根與增值</th>
+                  <th class="text-right">總分</th>
+                </tr>
+              </thead>
+              <tbody id="stemTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Branch Scoring Table -->
+        <div class="xl:col-span-7 bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-800">地支計分明細表 (月令與年日時支)</h2>
+            <span id="branchTableSumBadge" class="text-xs font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-800">--</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left bazi-table">
+              <thead>
+                <tr>
+                  <th>地支</th>
+                  <th>藏干/化氣</th>
+                  <th>十神</th>
+                  <th>比位調</th>
+                  <th>沖合</th>
+                  <th>透干與增值</th>
+                  <th class="text-right">總分</th>
+                </tr>
+              </thead>
+              <tbody id="branchTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ==================== PANEL 2: 大運流年與 R 值 ==================== -->
+    <section id="panelLuck" class="hidden space-y-5">
+      <div class="bg-white rounded-xl border border-slate-200 card-shadow p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">大運（60分，干支各管五年）與歲運（40分）入局計算</h2>
+            <p class="text-xs text-slate-500 mt-0.5">公式：R = L / √(M² + L²)，衡量當值大運與流年對原局命身的相對衝擊強度</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <label class="text-slate-600">大運排法：</label>
+            <select id="luckDirSelect" class="border border-slate-300 rounded-md px-2 py-1 bg-white">
+              <option value="1">順排 (陽男/陰女)</option>
+              <option value="-1">逆排 (陰男/陽女)</option>
+            </select>
+            <label class="text-slate-600 ml-1">起運年：</label>
+            <input id="luckStartYear" type="number" value="1985" min="1900" max="2100" class="w-20 border border-slate-300 rounded-md px-2 py-1" />
+            <label class="ml-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50/80 text-amber-950 font-semibold cursor-pointer select-none">
+              <input id="luckCombineToggle" type="checkbox" class="rounded accent-amber-600 w-3.5 h-3.5" />
+              <span>十年干支合參</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Combined 10-Year Stem/Branch Weight Slider (visible when 十年干支合參 is ON) -->
+        <div id="luckWeightBar" class="hidden rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+          <div>
+            <div class="font-bold text-amber-950">十年大運干支 60 分比重調整（各自與原局計沖合後相加）</div>
+            <div class="text-[11px] text-amber-800/90 mt-0.5">拖動滑棒即時重算大運與四層流年／流月／流日；總分固定維持 60 分以保留原書 R 值尺度</div>
+          </div>
+          <div class="flex flex-col sm:items-end gap-1 min-w-[230px]">
+            <div class="flex items-center justify-between sm:justify-end gap-3 w-full">
+              <span id="luckWeightBadge" class="px-2.5 py-0.5 rounded-md bg-amber-900 text-amber-50 font-bold text-[11px]">天干 30 分 ｜ 地支 30 分</span>
+            </div>
+            <div class="w-full sm:w-60">
+              <input id="luckStemWeightRange" type="range" min="0" max="60" step="10" value="30" class="w-full accent-amber-700 cursor-pointer" />
+              <div class="flex justify-between text-[10px] text-amber-900/80 font-mono px-0.5">
+                <span>0/60</span><span>10/50</span><span>20/40</span><span>30/30</span><span>40/20</span><span>50/10</span><span>60/0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Numeric Guide for Luck & Annual Scores -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[11px]">
+          <div class="rounded-lg bg-slate-50 border border-slate-200/80 px-3 py-2">
+            <div class="font-bold text-slate-800">大運分值 (基本 60 分)</div>
+            <div class="text-slate-600 mt-0.5">干支各管五年依次入局，佔流年運程 <b>60%</b> 主導權；正數生旺、負數剋耗。</div>
+          </div>
+          <div class="rounded-lg bg-slate-50 border border-slate-200/80 px-3 py-2">
+            <div class="font-bold text-slate-800">歲運分值 (基本 40 分)</div>
+            <div class="text-slate-600 mt-0.5">流年干支各 20 分<b>同時入局</b>，佔當年 <b>40%</b>；大運受沖化零時改由歲運當道。</div>
+          </div>
+          <div class="rounded-lg bg-slate-50 border border-slate-200/80 px-3 py-2">
+            <div class="font-bold text-slate-800">相對衝擊值 R = L/√(M²+L²)</div>
+            <div class="text-slate-600 mt-0.5">|R|&lt;0.18 平運；吉運 <b>&gt;0.5</b> 順遂、<b>&gt;0.6</b> 顯著突破；愈近 1 剋應愈烈。</div>
+          </div>
+          <div class="rounded-lg bg-slate-50 border border-slate-200/80 px-3 py-2">
+            <div class="font-bold text-slate-800">衝擊後狀態 M' = M(1±|R|)</div>
+            <div class="text-slate-600 mt-0.5">大運只減輕或加重偏頗，永不改變原局強弱本質（|R| 恆小於 1）。</div>
+          </div>
+        </div>
+
+        <!-- 8 Luck Pillars Interactive Strip (16 half-steps: Stem 5y + Branch 5y) -->
+        <div>
+          <div class="text-xs font-semibold text-slate-500 mb-2">點選下方任一大運半步（干運或支運），即可檢視入局明細與配合流年精算：</div>
+          <div id="luckStrip" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2"></div>
+        </div>
+
+        <!-- Chart.js R-Value Trend -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200/80 p-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-700">各步大運干支吉凶衝擊強度 (R 值趨勢圖，綠=吉運 / 紅=惡運)</span>
+            <span id="luckChartLegend" class="text-[11px] text-slate-500">虛線為顯著運程門檻 (±0.5)</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="luckRChart"></canvas>
+          </div>
+          <div id="luckArcSummary" class="mt-3 pt-2.5 border-t border-slate-200/80 text-xs text-slate-700 flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+
+      <!-- ==================== PROGRESSIVE DRILL-DOWN RADAR: 大運 → 流年 → 流月 → 流日 ==================== -->
+      <div id="drillRadarWrapper" class="space-y-3">
+        <!-- Breadcrumb & Quick Collapse Bar -->
+        <div class="bg-slate-900 text-white rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+          <div id="drillBreadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs font-medium"></div>
+          <div class="flex items-center gap-2 text-[11px]">
+            <button type="button" id="btnDrillOpenAnnual" class="px-2.5 py-1 rounded-md bg-amber-500/90 hover:bg-amber-400 text-slate-950 font-bold transition">展開所選大運流年</button>
+            <button type="button" id="btnDrillCollapseAll" class="hidden px-2.5 py-1 rounded-md bg-white/15 hover:bg-white/25 text-white font-medium transition">收合全部子層</button>
+          </div>
+        </div>
+
+        <!-- Prompt Hint when Depth == 1 -->
+        <div id="drillHintEmpty" class="rounded-xl border border-dashed border-slate-300 bg-slate-50/80 px-4 py-3 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+          <span>👆 點擊上方任一<b>大運卡片</b>或<b>大運 R 棒形圖</b>，下方即刻展開該大運包含的 10 年流年 R 棒形圖；點擊流年展開流月，點擊流月展開流日。</span>
+        </div>
+
+        <!-- LAYER 2: 流年 (10 Years inside Selected Luck Pillar) -->
+        <div id="layerAnnualBox" class="hidden rounded-xl border border-slate-200 border-l-4 border-l-slate-800 bg-white card-shadow p-4 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[11px] font-bold">第 2 層｜流年</span>
+                <h4 id="annualChartTitle" class="text-sm font-bold text-slate-900">當步大運十年流年 R 值棒形圖</h4>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">依原書規則（大運 60 ＋ 歲運干 20 支 20），點擊任一年份柱狀圖或按鈕即可在下方展開該年 12 個流月</p>
+            </div>
+            <button type="button" data-collapse-to="1" class="drill-collapse-btn px-2 py-1 rounded border border-slate-200 text-[11px] text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition">✕ 收合流年</button>
+          </div>
+          <div id="annualYearPills" class="flex flex-wrap gap-1 text-[11px]"></div>
+          <div class="relative h-56 bg-slate-50/60 rounded-lg border border-slate-200/80 p-2">
+            <canvas id="annualRChart"></canvas>
+          </div>
+          <div id="annualAlertBox" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs"></div>
+        </div>
+
+        <!-- LAYER 3: 流月 (12 Solar-Term Months inside Selected Year) -->
+        <div id="layerMonthlyBox" class="hidden sm:ml-3 rounded-xl border border-indigo-200 border-l-4 border-l-indigo-600 bg-white card-shadow p-4 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-indigo-900 text-white text-[11px] font-bold">第 3 層｜流月</span>
+                <h4 id="monthlyChartTitle" class="text-sm font-bold text-slate-900">當年十二節氣流月 R 值棒形圖</h4>
+                <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-semibold">延伸推演模型：干10＋支10</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">在大運＋流年框架下疊加各節氣月波動；點擊任一月份即可在下方展開該月逐日避沖雷達</p>
+            </div>
+            <button type="button" data-collapse-to="2" class="drill-collapse-btn px-2 py-1 rounded border border-indigo-200 text-[11px] text-indigo-700 hover:bg-indigo-50 transition">✕ 收合流月</button>
+          </div>
+          <div id="monthlyPills" class="flex flex-wrap gap-1 text-[11px]"></div>
+          <div class="relative h-56 bg-slate-50/60 rounded-lg border border-slate-200/80 p-2">
+            <canvas id="monthlyRChart"></canvas>
+          </div>
+          <div id="monthlyAlertBox" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs"></div>
+        </div>
+
+        <!-- LAYER 4: 流日 (Daily Radar inside Selected Solar-Term Month) -->
+        <div id="layerDailyBox" class="hidden sm:ml-6 rounded-xl border border-teal-200 border-l-4 border-l-teal-600 bg-white card-shadow p-4 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-teal-900 text-white text-[11px] font-bold">第 4 層｜流日</span>
+                <h4 id="dailyChartTitle" class="text-sm font-bold text-slate-900">當月每日淨衝擊與擇日避沖棒形圖</h4>
+                <span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-semibold">延伸推演模型：干5＋支5</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">縱軸顯示「每日對喜忌之淨分值」（綠＝助力日、紅＝警覺日），滑鼠懸停可檢視當日干支、疊加 R 值與沖合原因</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="dailySummaryBadge" class="text-xs font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded"></span>
+              <button type="button" data-collapse-to="3" class="drill-collapse-btn px-2 py-1 rounded border border-teal-200 text-[11px] text-teal-700 hover:bg-teal-50 transition">✕ 收合流日</button>
+            </div>
+          </div>
+          <div class="relative h-56 bg-slate-50/60 rounded-lg border border-slate-200/80 p-2">
+            <canvas id="dailyRChart"></canvas>
+          </div>
+          <div id="dailyAlertBox" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Interactive Luck + Annual Year Simulator -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 card-shadow p-4 space-y-3">
+          <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">流年歲運合參模擬器</h3>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <label id="simLuckLabel" class="block text-slate-500 mb-1">當值大運 (一字管五年，60分)</label>
+              <div id="simLuckSingleRow" class="flex gap-1.5">
+                <select id="simLuckType" class="border border-slate-300 rounded-md px-2 py-1.5 bg-white font-medium">
+                  <option value="stem">干運</option>
+                  <option value="branch">支運</option>
+                </select>
+                <select id="simLuckChar" class="flex-1 border border-slate-300 rounded-md px-2 py-1.5 bg-white font-serif-tc text-base font-bold"></select>
+              </div>
+              <div id="simLuckCombinedRow" class="hidden flex gap-1.5">
+                <select id="simLuckStem" class="flex-1 border border-amber-300 rounded-md px-2 py-1.5 bg-amber-50/40 font-serif-tc text-base font-bold"></select>
+                <select id="simLuckBranch" class="flex-1 border border-amber-300 rounded-md px-2 py-1.5 bg-amber-50/40 font-serif-tc text-base font-bold"></select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-500 mb-1">流年歲運 (干20 + 支20)</label>
+              <div class="flex gap-1.5">
+                <select id="simYearStem" class="flex-1 border border-slate-300 rounded-md px-2 py-1.5 bg-white font-serif-tc text-base font-bold"></select>
+                <select id="simYearBranch" class="flex-1 border border-slate-300 rounded-md px-2 py-1.5 bg-white font-serif-tc text-base font-bold"></select>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input id="simIncludeYear" type="checkbox" checked class="rounded border-slate-300" />
+              <span class="text-slate-700 font-medium">納入流年歲運合算</span>
+            </label>
+            <span class="text-slate-400">|</span>
+            <label class="text-slate-500">西元年快選：</label>
+            <input id="simQuickYear" type="number" value="2026" min="1900" max="2100" class="w-20 border border-slate-300 rounded-md px-2 py-1" />
+          </div>
+
+          <!-- Result KPI Box -->
+          <div id="simResultCard" class="rounded-xl p-3.5 border bg-slate-50 space-y-2"></div>
+          <!-- Book-Based Luck + Annual Reading Box -->
+          <div id="simReadingBox" class="rounded-xl p-3.5 border border-slate-200 bg-white space-y-2 text-xs leading-relaxed"></div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-800">當值大運與歲運計分明細</h3>
+            <span id="simDetailBadge" class="text-xs font-bold text-slate-700">--</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left bazi-table">
+              <thead>
+                <tr>
+                  <th>來源</th>
+                  <th>干/支</th>
+                  <th>藏干/化氣</th>
+                  <th>十神</th>
+                  <th>比位調</th>
+                  <th>沖合</th>
+                  <th>得透增值</th>
+                  <th class="text-right">總分</th>
+                </tr>
+              </thead>
+              <tbody id="simDetailBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL SAVE & AI EXPORT ==================== -->
+    <section id="panelSave" class="hidden space-y-5">
+      <!-- Save Current Chart Card -->
+      <div class="bg-white rounded-xl border border-slate-200 card-shadow p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">命盤存盤管理</h2>
+            <p class="text-xs text-slate-500 mt-0.5">儲存目前排出的八字、出生資料與大運設定，隨時載入或一鍵輸出給 AI 深度批斷</p>
+          </div>
+          <span id="storageModeBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">本機瀏覽器存盤 (支援 JSON 匯出備份)</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end text-xs">
+          <div class="sm:col-span-3">
+            <label class="block text-slate-500 mb-1">命主稱呼 / 檔案名稱</label>
+            <input id="saveNameInput" type="text" placeholder="例如：陳先生（1970）" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm" />
+          </div>
+          <div class="sm:col-span-6">
+            <label class="block text-slate-500 mb-1">備註／想請 AI 重點批斷的問題</label>
+            <input id="saveNoteInput" type="text" placeholder="例如：看整體格局、近三年復盤、未來十年事業財運與健康" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm" />
+          </div>
+          <div class="sm:col-span-3 flex gap-2">
+            <button id="btnSaveRecord" type="button" class="flex-1 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium transition">儲存目前命盤</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved Records List -->
+      <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold text-slate-800">已儲存命盤清單</h3>
+            <span id="savedCountBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-semibold">0 筆</span>
+          </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="recordSearchInput" type="text" placeholder="搜尋稱呼或備註..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs bg-white w-40 sm:w-48" />
+              <button id="btnExportJson" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">匯出 JSON 備份</button>
+              <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">
+                匯入 JSON
+                <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left bazi-table">
+            <thead>
+              <tr>
+                <th>稱呼 / 名稱</th>
+                <th>八字四柱</th>
+                <th>性別 / 出生資料</th>
+                <th class="text-right">總分 M</th>
+                <th>格局</th>
+                <th>備註</th>
+                <th class="text-center">操作</th>
+              </tr>
+            </thead>
+            <tbody id="savedTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- AI Prompt Export Card -->
+      <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+        <div class="px-4 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold">AI 批命專用完整數據包（可直接貼給 Gemini / ChatGPT / Claude）</h3>
+            <p class="text-[11px] text-slate-300 mt-0.5">自動彙整原局明細、喜忌神、八步大運、以及近 15 年逐年 L / R / M' 與沖合事件，確保任何 AI 都能精準批斷</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnCopyAiReport" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">一鍵複製完整報告</button>
+            <button id="btnDownloadAiReport" type="button" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-medium transition">下載 .md 檔</button>
+          </div>
+        </div>
+        <div class="p-4 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <span>流年涵蓋區間：</span>
+            <div class="flex items-center gap-2">
+              <label>起始年</label>
+              <input id="aiYearStart" type="number" min="1900" max="2100" value="2023" class="w-20 border border-slate-300 rounded px-2 py-0.5 text-slate-800" />
+              <label>結束年</label>
+              <input id="aiYearEnd" type="number" min="1900" max="2100" value="2036" class="w-20 border border-slate-300 rounded px-2 py-0.5 text-slate-800" />
+              <button id="btnRefreshAiReport" type="button" class="px-2.5 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 font-medium">更新報告</button>
+            </div>
+          </div>
+          <textarea id="aiReportPreview" readonly rows="16" class="w-full font-mono text-xs bg-slate-50 border border-slate-200 rounded-lg p-3 text-slate-800 focus:outline-none"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <footer class="pt-2 pb-6 text-center text-[11px] text-slate-400">
+      本工具依干支五行量化模型演算，僅供傳統命理文化研究與個人參考，重要人生決策請結合現實狀況審慎評估。
+    </footer>
+  </main>
+  <!-- In-Page Toast Notification -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white px-4 py-2.5 text-xs sm:text-sm font-medium shadow-lg transition-all"></div>
+
+
+  <script>
+    // =========================================================================
+    // 1. 基礎常數與天文節氣排盤模組
+    // =========================================================================
+    const STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+    const BRANCHES = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+    const STEM_EL = { '甲':'木','乙':'木','丙':'火','丁':'火','戊':'土','己':'土','庚':'金','辛':'金','壬':'水','癸':'水' };
+    const STEM_YIN = { '甲':1,'乙':0,'丙':1,'丁':0,'戊':1,'己':0,'庚':1,'辛':0,'壬':1,'癸':0 };
+    const EL_GEN = { '木':'火', '火':'土', '土':'金', '金':'水', '水':'木' };
+    const EL_CTRL = { '木':'土', '土':'水', '水':'火', '火':'金', '金':'木' };
+    const TENGOD_SCORE = { '比': 100, '印': 80, '食': -45, '財': -60, '官': -75 };
+
+    const HIDDEN = {
+      '子': [['癸', 1.0]],
+      '丑': [['己', 0.5], ['辛', 0.25], ['癸', 0.25]],
+      '寅': [['甲', 0.5], ['丙', 0.25], ['戊', 0.25]],
+      '卯': [['乙', 1.0]],
+      '辰': [['戊', 0.5], ['乙', 0.25], ['癸', 0.25]],
+      '巳': [['丙', 0.5], ['戊', 0.25], ['庚', 0.25]],
+      '午': [['丁', 0.63], ['己', 0.37]],
+      '未': [['己', 0.5], ['乙', 0.25], ['丁', 0.25]],
+      '申': [['庚', 0.5], ['戊', 0.25], ['壬', 0.25]],
+      '酉': [['辛', 1.0]],
+      '戌': [['戊', 0.5], ['辛', 0.25], ['丁', 0.25]],
+      '亥': [['壬', 0.63], ['甲', 0.37]]
+    };
+
+    const BRANCH_MAIN_EL = {
+      '子':'水','丑':'土','寅':'木','卯':'木','辰':'土','巳':'火',
+      '午':'火','未':'土','申':'金','酉':'金','戌':'土','亥':'水'
+    };
+
+    const DM_LU_BRANCHES = {
+      '木': ['寅','卯'], '火': ['巳','午'], '土': ['巳','午'], '金': ['申','酉'], '水': ['亥','子']
+    };
+
+    const ZHUANQI = new Set(['子','午','卯','酉']);
+    const MUKU = new Set(['辰','戌','丑','未']);
+
+    const STEM_COMB = {
+      '甲己':'土','己甲':'土', '乙庚':'金','庚乙':'金',
+      '丙辛':'水','辛丙':'水', '丁壬':'木','壬丁':'木',
+      '戊癸':'火','癸戊':'火'
+    };
+    const STEM_CLASH = new Set(['甲庚','庚甲','乙辛','辛乙','丙壬','壬丙','丁癸','癸丁']);
+
+    const SIX_COMB = {
+      '子丑':'土','丑子':'土', '寅亥':'木','亥寅':'木',
+      '卯戌':'火','戌卯':'火', '辰酉':'金','酉辰':'金',
+      '巳申':'水','申巳':'水', '午未':'土','未午':'土'
+    };
+    const SIX_COMB_FORCE = {
+      '子丑': 1.7, '丑子': 1.7, '寅亥': 1.77, '亥寅': 1.77,
+      '卯戌': 1.65, '戌卯': 1.65, '辰酉': 1.8, '酉辰': 1.8,
+      '巳申': 1.65, '申巳': 1.65, '午未': 1.77, '未午': 1.77
+    };
+
+    const SIX_CLASH = {
+      '子午':'專氣','午子':'專氣', '卯酉':'專氣','酉卯':'專氣',
+      '寅申':'長生','申寅':'長生', '巳亥':'長生','亥巳':'長生',
+      '辰戌':'墓庫','戌辰':'墓庫', '丑未':'墓庫','未丑':'墓庫'
+    };
+
+    const THREE_COMB = [
+      { branches: ['亥','卯','未'], el: '木', zq: '卯', cs: '亥', mk: '未' },
+      { branches: ['寅','午','戌'], el: '火', zq: '午', cs: '寅', mk: '戌' },
+      { branches: ['巳','酉','丑'], el: '金', zq: '酉', cs: '巳', mk: '丑' },
+      { branches: ['申','子','辰'], el: '水', zq: '子', cs: '申', mk: '辰' }
+    ];
+
+    const THREE_MEET = [
+      { branches: ['寅','卯','辰'], el: '木', zq: '卯', cs: '寅', mk: '辰' },
+      { branches: ['巳','午','未'], el: '火', zq: '午', cs: '巳', mk: '未' },
+      { branches: ['申','酉','戌'], el: '金', zq: '酉', cs: '申', mk: '戌' },
+      { branches: ['亥','子','丑'], el: '水', zq: '子', cs: '亥', mk: '丑' }
+    ];
+
+    const STEM_POS_W = [45, 55, 0, 50];
+    const BRANCH_POS_W = [45, 100, 55, 50];
+    const DIST_FACTOR = [1.0, 0.8, 0.6, 0.4];
+    const POS_NAMES = ['年', '月', '日', '時'];
+
+    function getTenGod(dmEl, targetEl) {
+      if (targetEl === dmEl) return '比';
+      if (EL_GEN[targetEl] === dmEl) return '印';
+      if (EL_GEN[dmEl] === targetEl) return '食';
+      if (EL_CTRL[dmEl] === targetEl) return '財';
+      if (EL_CTRL[targetEl] === dmEl) return '官';
+      return '比';
+    }
+
+    function getTenGodFull(dmStem, targetStem) {
+      const tg = getTenGod(STEM_EL[dmStem], STEM_EL[targetStem]);
+      const sameYin = STEM_YIN[dmStem] === STEM_YIN[targetStem];
+      const map = {
+        '比': sameYin ? '比肩' : '劫財',
+        '印': sameYin ? '偏印' : '正印',
+        '食': sameYin ? '食神' : '傷官',
+        '財': sameYin ? '偏財' : '正財',
+        '官': sameYin ? '七殺' : '正官'
+      };
+      return map[tg];
+    }
+
+    function round1(x) { return Math.round(x * 10) / 10; }
+    function fmtScore(x) {
+      const v = round1(x);
+      if (v > 0) return '+' + v.toFixed(1).replace(/\.0$/, '');
+      if (v < 0) return v.toFixed(1).replace(/\.0$/, '');
+      return '0';
+    }
+    function scoreClass(x) {
+      if (x > 0.05) return 'score-pos';
+      if (x < -0.05) return 'score-neg';
+      return 'score-zero';
+    }
+
+    // --- 天文太陽黃經計算 (精確排 12 節氣) ---
+    function julianDayFromDate(utcMs) {
+      return utcMs / 86400000 + 2440587.5;
+    }
+    function sunApparentLongitude(jd) {
+      const T = (jd - 2451545.0) / 36525.0;
+      const L0 = (280.46646 + 36000.76983 * T + 0.0003032 * T * T) % 360;
+      const M = (357.52911 + 35999.05029 * T - 0.0001537 * T * T) * Math.PI / 180;
+      const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M)
+              + (0.019993 - 0.000101 * T) * Math.sin(2 * M)
+              + 0.000289 * Math.sin(3 * M);
+      let theta = L0 + C;
+      const omega = (125.04 - 1934.136 * T) * Math.PI / 180;
+      let lambda = theta - 0.00569 - 0.00478 * Math.sin(omega);
+      lambda = ((lambda % 360) + 360) % 360;
+      return lambda;
+    }
+    // 牛頓迭代求某年特定太陽黃經 (度) 的 UTC 毫秒數
+    function findSolarTermUtc(year, targetLonDeg, approxMonth, approxDay) {
+      let utc = Date.UTC(year, approxMonth - 1, approxDay, 12, 0, 0);
+      for (let iter = 0; iter < 12; iter++) {
+        const jd = julianDayFromDate(utc);
+        const lon = sunApparentLongitude(jd);
+        let diff = targetLonDeg - lon;
+        if (diff > 180) diff -= 360;
+        if (diff < -180) diff += 360;
+        if (Math.abs(diff) < 1e-5) break;
+        utc += (diff / 0.985647) * 86400000;
+      }
+      return utc;
+    }
+    // 均時差 (分鐘)
+    function equationOfTimeMinutes(jd) {
+      const T = (jd - 2451545.0) / 36525.0;
+      const L0 = (280.46646 + 36000.76983 * T) * Math.PI / 180;
+      const M = (357.52911 + 35999.05029 * T) * Math.PI / 180;
+      const e = 0.016708634 - 0.000042037 * T;
+      const y = Math.pow(Math.tan((23.439291 - 0.0130042 * T) * Math.PI / 360), 2);
+      const E = y * Math.sin(2 * L0) - 2 * e * Math.sin(M)
+              + 4 * e * y * Math.sin(M) * Math.cos(2 * L0)
+              - 0.5 * y * y * Math.sin(4 * L0) - 1.25 * e * e * Math.sin(2 * M);
+      return E * 180 / Math.PI * 4;
+    }
+
+    // 12 節定義 (黃經, 近似月, 近似日, 月支索引 寅=2..丑=1)
+    const JIE_DEFS = [
+      { lon: 285, m: 1, d: 6, bIdx: 1 },  // 小寒 (丑月)
+      { lon: 315, m: 2, d: 4, bIdx: 2 },  // 立春 (寅月)
+      { lon: 345, m: 3, d: 6, bIdx: 3 },  // 驚蟄 (卯月)
+      { lon: 15,  m: 4, d: 5, bIdx: 4 },  // 清明 (辰月)
+      { lon: 45,  m: 5, d: 6, bIdx: 5 },  // 立夏 (巳月)
+      { lon: 75,  m: 6, d: 6, bIdx: 6 },  // 芒種 (午月)
+      { lon: 105, m: 7, d: 7, bIdx: 7 },  // 小暑 (未月)
+      { lon: 135, m: 8, d: 8, bIdx: 8 },  // 立秋 (申月)
+      { lon: 165, m: 9, d: 8, bIdx: 9 },  // 白露 (酉月)
+      { lon: 195, m: 10, d: 8, bIdx: 10 }, // 寒露 (戌月)
+      { lon: 225, m: 11, d: 7, bIdx: 11 }, // 立冬 (亥月)
+      { lon: 255, m: 12, d: 7, bIdx: 0 }   // 大雪 (子月)
+    ];
+
+    function solarToBazi(year, month, day, hour, min, gender, lonDeg, tzOffset, useTrueSolar) {
+      const stdUtcMs = Date.UTC(year, month - 1, day, hour, min, 0) - tzOffset * 3600000;
+      let trueOffsetMin = 0;
+      if (useTrueSolar) {
+        const stdMeridian = tzOffset * 15;
+        const geoMin = (lonDeg - stdMeridian) * 4;
+        const eotMin = equationOfTimeMinutes(julianDayFromDate(stdUtcMs));
+        trueOffsetMin = geoMin + eotMin;
+      }
+      const effLocalMs = Date.UTC(year, month - 1, day, hour, min, 0) + trueOffsetMin * 60000;
+      const effDate = new Date(effLocalMs);
+      const eY = effDate.getUTCFullYear();
+      const eM = effDate.getUTCMonth() + 1;
+      const eD = effDate.getUTCDate();
+      const eH = effDate.getUTCHours();
+      const eMin = effDate.getUTCMinutes();
+
+      // 取得該年與相鄰年的 12 節 UTC 時間表
+      const jieList = [];
+      for (const yr of [year - 1, year, year + 1]) {
+        for (const jd of JIE_DEFS) {
+          jieList.push({ utc: findSolarTermUtc(yr, jd.lon, jd.m, jd.d), bIdx: jd.bIdx, yr });
+        }
+      }
+      jieList.sort((a, b) => a.utc - b.utc);
+
+      // 判定立春 (年柱交界)
+      const liChunUtc = findSolarTermUtc(year, 315, 2, 4);
+      const baziYear = stdUtcMs < liChunUtc ? year - 1 : year;
+      const yStemIdx = ((baziYear - 4) % 10 + 10) % 10;
+      const yBranchIdx = ((baziYear - 4) % 12 + 12) % 12;
+
+      // 判定月支與前後節氣
+      let curJieIdx = 0;
+      for (let i = 0; i < jieList.length; i++) {
+        if (jieList[i].utc <= stdUtcMs) curJieIdx = i;
+        else break;
+      }
+      const mBranchIdx = jieList[curJieIdx].bIdx;
+      // 五虎遁起月干: 甲己丙作首(寅=2)
+      const mOffsetFromYin = (mBranchIdx - 2 + 12) % 12;
+      const mStemIdx = ((yStemIdx % 5) * 2 + 2 + mOffsetFromYin) % 10;
+
+      // 判定日柱 (23:00 後換日柱)
+      const dayShift = eH >= 23 ? 1 : 0;
+      const baseDayUtc = Date.UTC(eY, eM - 1, eD + dayShift, 12, 0, 0);
+      // 參考基準: 2000-01-01 為 戊午日 (stem=4, branch=6)
+      const refUtc = Date.UTC(2000, 0, 1, 12, 0, 0);
+      const diffDays = Math.round((baseDayUtc - refUtc) / 86400000);
+      const dStemIdx = ((4 + diffDays) % 10 + 10) % 10;
+      const dBranchIdx = ((6 + diffDays) % 12 + 12) % 12;
+
+      // 判定時柱 (五鼠遁)
+      const hBranchIdx = Math.floor(((eH + 1) % 24) / 2);
+      const hStemIdx = ((dStemIdx % 5) * 2 + hBranchIdx) % 10;
+
+      // 起運方向與歲數
+      const isYangYear = yStemIdx % 2 === 0;
+      const luckDir = ((gender === 'M' && isYangYear) || (gender === 'F' && !isYangYear)) ? 1 : -1;
+      const targetJieUtc = luckDir === 1 ? jieList[curJieIdx + 1].utc : jieList[curJieIdx].utc;
+      const diffDaysToJie = Math.abs(targetJieUtc - stdUtcMs) / 86400000;
+      const startAge = Math.round(diffDaysToJie / 3);
+      const startLuckYear = year + Math.max(1, startAge);
+
+      return {
+        pillars: [
+          { stem: STEMS[yStemIdx], branch: BRANCHES[yBranchIdx] },
+          { stem: STEMS[mStemIdx], branch: BRANCHES[mBranchIdx] },
+          { stem: STEMS[dStemIdx], branch: BRANCHES[dBranchIdx] },
+          { stem: STEMS[hStemIdx], branch: BRANCHES[hBranchIdx] }
+        ],
+        luckDir,
+        startLuckYear,
+        trueOffsetMin: Math.round(trueOffsetMin),
+        effTimeStr: `${eY}-${String(eM).padStart(2,'0')}-${String(eD).padStart(2,'0')} ${String(eH).padStart(2,'0')}:${String(eMin).padStart(2,'0')}`
+      };
+    }
+
+    // =========================================================================
+    // 2. 量化五行力核心計算引擎 (完整支援精算法 / 簡化法 / 殺印相生)
+    // =========================================================================
+    function getStemRootOnNormalBranch(stemEl, bName, hiddenStates) {
+      if (stemEl !== '土' && DM_LU_BRANCHES[stemEl].includes(bName)) {
+        const mainH = hiddenStates[0];
+        if (mainH.remFactor <= 0) return null;
+        return { type: '祿根', baseCoeff: 0.5, branchFactor: mainH.remFactor };
+      }
+      if (stemEl === '土' && MUKU.has(bName)) {
+        const mainH = hiddenStates[0];
+        if (mainH.remFactor <= 0) return null;
+        return { type: '墓根', baseCoeff: 0.25, branchFactor: mainH.remFactor };
+      }
+      if ((bName === '午' && stemEl === '土') || (bName === '亥' && stemEl === '木')) {
+        const h = hiddenStates[1];
+        if (!h || h.remFactor <= 0) return null;
+        return { type: '中根', baseCoeff: 0.185, branchFactor: h.remFactor };
+      }
+      for (let i = 1; i < hiddenStates.length; i++) {
+        const h = hiddenStates[i];
+        if (h.el === stemEl && h.remFactor > 0) {
+          return { type: '微根', baseCoeff: 0.125, branchFactor: h.remFactor };
+        }
+      }
+      return null;
+    }
+
+    function calculateChart(pillars, options = {}) {
+      const mode = options.mode || 'exact';
+      const enableShaYin = options.enableShaYin !== false;
+      const dmStem = pillars[2].stem;
+      const dmEl = STEM_EL[dmStem];
+
+      const stems = pillars.map(p => p.stem);
+      const branches = pillars.map(p => p.branch);
+      const allStemEls = new Set(stems.map(s => STEM_EL[s]));
+      const monthMainEl = BRANCH_MAIN_EL[branches[1]];
+
+      function isMonthAllowing(targetEl) {
+        return EL_CTRL[monthMainEl] !== targetEl;
+      }
+
+      const candidates = [];
+
+      // 1a. 三會
+      for (const tm of THREE_MEET) {
+        const idxs = [];
+        for (const b of tm.branches) {
+          const found = [];
+          branches.forEach((br, idx) => { if (br === b) found.push(idx); });
+          if (found.length === 0) { idxs.length = 0; break; }
+          idxs.push(found);
+        }
+        if (idxs.length === 3) {
+          const chosen = [idxs[0][0], idxs[1][0], idxs[2][0]].sort((a,b)=>a-b);
+          if (allStemEls.has(tm.el)) {
+            candidates.push({ type: '三會化', el: tm.el, idxs: chosen, force: 5.25, def: tm });
+          } else {
+            candidates.push({ type: '三會不化', el: tm.el, idxs: chosen, force: 3.4, def: tm });
+          }
+        }
+      }
+
+      // 1b. 三合
+      for (const tc of THREE_COMB) {
+        const idxs = [];
+        for (const b of tc.branches) {
+          const found = [];
+          branches.forEach((br, idx) => { if (br === b) found.push(idx); });
+          if (found.length === 0) { idxs.length = 0; break; }
+          idxs.push(found);
+        }
+        if (idxs.length === 3) {
+          const chosen = [idxs[0][0], idxs[1][0], idxs[2][0]].sort((a,b)=>a-b);
+          if (allStemEls.has(tc.el) && isMonthAllowing(tc.el)) {
+            candidates.push({ type: '三合化', el: tc.el, idxs: chosen, force: 3.44, def: tc });
+          } else {
+            candidates.push({ type: '三合不化', el: tc.el, idxs: chosen, force: 1.89, def: tc });
+          }
+        }
+      }
+
+      // 1c. 半合
+      const hasFullThreeCombEl = new Set(candidates.filter(c => c.type.startsWith('三合')).map(c => c.el));
+      for (const tc of THREE_COMB) {
+        if (hasFullThreeCombEl.has(tc.el)) continue;
+        for (let i = 0; i < 4; i++) {
+          for (let j = i + 1; j < 4; j++) {
+            const b1 = branches[i], b2 = branches[j];
+            const isPair = (b1 === tc.zq && (b2 === tc.cs || b2 === tc.mk)) ||
+                           (b2 === tc.zq && (b1 === tc.cs || b1 === tc.mk));
+            if (!isPair) continue;
+            const dist = j - i;
+            if (allStemEls.has(tc.el) && isMonthAllowing(tc.el)) {
+              const force = dist === 1 ? 2.05 : (dist === 2 ? 1.875 : 1.625);
+              candidates.push({ type: '半合化', el: tc.el, idxs: [i, j], dist, force, zqIdx: b1 === tc.zq ? i : j, otherIdx: b1 === tc.zq ? j : i });
+            } else if (dist === 1) {
+              candidates.push({ type: '半合不化', el: tc.el, idxs: [i, j], dist, force: 1.25, zqIdx: b1 === tc.zq ? i : j, otherIdx: b1 === tc.zq ? j : i });
+            }
+          }
+        }
+      }
+
+      // 1d. 六合 (必須緊貼)
+      for (let i = 0; i < 3; i++) {
+        const j = i + 1;
+        const key = branches[i] + branches[j];
+        if (SIX_COMB[key]) {
+          const el = SIX_COMB[key];
+          if (allStemEls.has(el) && isMonthAllowing(el)) {
+            candidates.push({ type: '六合化', el, idxs: [i, j], dist: 1, force: SIX_COMB_FORCE[key] });
+          } else {
+            candidates.push({ type: '六合不化', el, idxs: [i, j], dist: 1, force: 0.96 });
+          }
+        }
+      }
+
+      // 1e. 六沖 (緊貼與隔一位)
+      for (let i = 0; i < 4; i++) {
+        for (let j = i + 1; j < 4; j++) {
+          const dist = j - i;
+          if (dist > 2) continue;
+          const key = branches[i] + branches[j];
+          const cType = SIX_CLASH[key];
+          if (!cType) continue;
+          const baseF = cType === '專氣' ? 2.0 : (cType === '長生' ? 1.5 : 1.0);
+          const force = dist === 1 ? baseF : baseF / 4;
+          candidates.push({ type: '沖', clashType: cType, idxs: [i, j], dist, force });
+        }
+      }
+
+      function areCompatible(a, b) {
+        const shared = a.idxs.filter(x => b.idxs.includes(x));
+        if (shared.length === 0) return true;
+        if (a.type === '六合不化' && b.type === '六合不化' && shared.length === 1) return true;
+        if (a.type === '沖' && b.type === '沖' && a.dist === 1 && b.dist === 1 && shared.length === 1) return true;
+        if (a.type.endsWith('化') && b.type.endsWith('化') && a.el === b.el && shared.length === 1 && ZHUANQI.has(branches[shared[0]])) return true;
+        return false;
+      }
+
+      const conflictAdj = candidates.map(() => []);
+      for (let i = 0; i < candidates.length; i++) {
+        for (let j = i + 1; j < candidates.length; j++) {
+          if (!areCompatible(candidates[i], candidates[j])) {
+            conflictAdj[i].push(j);
+            conflictAdj[j].push(i);
+          }
+        }
+      }
+
+      const eventTags = [];
+      const eliminated = new Set();
+      for (let i = 0; i < candidates.length; i++) {
+        const c = candidates[i];
+        const opps = conflictAdj[i];
+        if (opps.length >= 2) {
+          for (let a = 0; a < opps.length; a++) {
+            for (let b = a + 1; b < opps.length; b++) {
+              const j = opps[a], k = opps[b];
+              if (areCompatible(candidates[j], candidates[k])) {
+                if (candidates[j].force + candidates[k].force > c.force) {
+                  eliminated.add(i);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      const sortedIdx = candidates.map((_, i) => i).filter(i => !eliminated.has(i))
+        .sort((a, b) => {
+          if (candidates[b].force !== candidates[a].force) return candidates[b].force - candidates[a].force;
+          return (candidates[b].idxs.includes(1) ? 1 : 0) - (candidates[a].idxs.includes(1) ? 1 : 0);
+        });
+
+      const activeEvents = [];
+      const bufferSixCombs = [];
+      for (const idx of sortedIdx) {
+        const cand = candidates[idx];
+        const conflictsWithActive = activeEvents.filter(ae => !areCompatible(cand, ae));
+        if (conflictsWithActive.length === 0) {
+          activeEvents.push(cand);
+        } else if (mode === 'exact' && cand.type === '六合不化' && conflictsWithActive.length === 1 &&
+                   conflictsWithActive[0].type === '沖' && conflictsWithActive[0].dist === 1) {
+          bufferSixCombs.push({ comb: cand, clash: conflictsWithActive[0] });
+        }
+      }
+
+      const bStates = branches.map((b, idx) => ({
+        idx, branch: b, posW: BRANCH_POS_W[idx],
+        isTransformed: false, transEl: null, transQty: 0, residualRatio: 1.0,
+        transLabel: '', clashCombLabel: '',
+        isLu: DM_LU_BRANCHES[dmEl].includes(b), luFactor: 1.0,
+        hidden: HIDDEN[b].map(([st, ratio]) => ({
+          stem: st, el: STEM_EL[st], origRatio: ratio, effRatio: ratio, remFactor: 1.0
+        })),
+        extraScore: 0, extraNote: ''
+      }));
+
+      for (const ev of activeEvents) {
+        const bNames = ev.idxs.map(i => branches[i]).join('');
+        if (ev.type === '三會化') {
+          eventTags.push(`${bNames}三會化${ev.el}`);
+          for (const idx of ev.idxs) {
+            const bs = bStates[idx];
+            bs.isTransformed = true; bs.transEl = ev.el;
+            bs.transQty = (bs.branch === ev.def.mk) ? (mode === 'exact' ? 1.05 : 1.0) : 2.1;
+            bs.residualRatio = 0; bs.isLu = false; bs.transLabel = `三會化${ev.el}`;
+          }
+        } else if (ev.type === '三合化') {
+          eventTags.push(`${bNames}三合化${ev.el}`);
+          for (const idx of ev.idxs) {
+            const bs = bStates[idx];
+            bs.isTransformed = true; bs.transEl = ev.el;
+            bs.transQty = (bs.branch === ev.def.zq) ? 1.4 : (mode === 'exact' ? 1.02 : 1.0);
+            bs.residualRatio = 0; bs.isLu = false; bs.transLabel = `三合化${ev.el}`;
+          }
+        } else if (ev.type === '半合化') {
+          eventTags.push(`${bNames}半合化${ev.el}`);
+          const zq = bStates[ev.zqIdx], ot = bStates[ev.otherIdx];
+          if (mode === 'simple') {
+            zq.isTransformed = true; zq.transEl = ev.el; zq.transQty = 1.0; zq.residualRatio = 0; zq.isLu = false; zq.transLabel = `半合化${ev.el}`;
+            ot.isTransformed = true; ot.transEl = ev.el; ot.transQty = 1.0; ot.residualRatio = 0; ot.isLu = false; ot.transLabel = `半合化${ev.el}`;
+          } else {
+            const zqAdd = ev.dist === 1 ? 0.2 : (ev.dist === 2 ? 0.1 : 0.0);
+            const otQty = ev.dist === 1 ? 0.8 : (ev.dist === 2 ? 0.7 : 0.5);
+            const otRes = round1(1 - otQty);
+            if (zq.isTransformed && zq.transEl === ev.el) {
+              zq.transQty = Math.round((zq.transQty + zqAdd) * 100) / 100;
+            } else {
+              zq.isTransformed = true; zq.transEl = ev.el; zq.transQty = 1.0 + zqAdd; zq.residualRatio = 0; zq.isLu = false;
+              zq.transLabel = `半合化${ev.el}`;
+            }
+            ot.isTransformed = true; ot.transEl = ev.el; ot.transQty = otQty; ot.residualRatio = otRes; ot.isLu = false;
+            ot.transLabel = `半合化${ev.el}`;
+          }
+        } else if (ev.type === '六合化') {
+          eventTags.push(`${bNames}六合化${ev.el}`);
+          for (const idx of ev.idxs) {
+            const bs = bStates[idx];
+            if (mode === 'simple') {
+              bs.isTransformed = true; bs.transEl = ev.el; bs.transQty = 1.0; bs.residualRatio = 0; bs.isLu = false; bs.transLabel = `六合化${ev.el}`;
+            } else if (bs.branch === '酉' && ev.el === '金') {
+              if (!bs.isTransformed) {
+                bs.isTransformed = true; bs.transEl = '金'; bs.transQty = 1.0; bs.residualRatio = 0; bs.isLu = false; bs.transLabel = `六合化金`;
+              }
+            } else {
+              bs.isTransformed = true; bs.transEl = ev.el; bs.transQty = 0.8; bs.residualRatio = 0.2; bs.isLu = false; bs.transLabel = `六合化${ev.el}`;
+            }
+          }
+        } else if (ev.type === '三會不化') {
+          eventTags.push(`${bNames}三會不化`);
+          if (mode === 'exact') {
+            for (const idx of ev.idxs) {
+              const bs = bStates[idx];
+              bs.clashCombLabel = `三會不化(${ev.el}升)`;
+              if (bs.branch === ev.def.zq || bs.branch === ev.def.cs) {
+                const h0 = bs.hidden[0];
+                const delta = 1.45 - h0.origRatio;
+                if (bs.isLu) {
+                  bs.extraScore += delta * TENGOD_SCORE[getTenGod(dmEl, ev.el)] / 100 * bs.posW;
+                  bs.extraNote = `${ev.el}升至1.45`;
+                } else {
+                  h0.effRatio = 1.45;
+                }
+              } else {
+                const hT = bs.hidden.find(h => h.el === ev.el);
+                if (hT) hT.effRatio = 0.5;
+              }
+            }
+          }
+        } else if (ev.type === '三合不化') {
+          eventTags.push(`${bNames}三合不化`);
+          if (mode === 'exact') {
+            for (const idx of ev.idxs) {
+              const bs = bStates[idx];
+              bs.clashCombLabel = `三合不化(${ev.el}升)`;
+              if (bs.branch === ev.def.zq) {
+                if (bs.isLu) {
+                  bs.extraScore += 0.1 * TENGOD_SCORE[getTenGod(dmEl, ev.el)] / 100 * bs.posW;
+                } else {
+                  bs.hidden[0].effRatio = 1.1;
+                }
+              } else {
+                const hT = bs.hidden.find(h => h.el === ev.el);
+                if (hT) hT.effRatio = 0.4;
+              }
+            }
+          }
+        } else if (ev.type === '半合不化') {
+          eventTags.push(`${bNames}半合不化`);
+        }
+      }
+
+      // 六合不化 (含夾合)
+      const sixCombCounts = [0, 0, 0, 0];
+      for (const ev of activeEvents) {
+        if (ev.type === '六合不化') {
+          eventTags.push(`${ev.idxs.map(i=>branches[i]).join('')}六合不化`);
+          for (const idx of ev.idxs) sixCombCounts[idx]++;
+        }
+      }
+      for (let i = 0; i < 4; i++) {
+        if (sixCombCounts[i] > 0) {
+          const rem = sixCombCounts[i] === 1 ? 0.52 : 0.04;
+          const bs = bStates[i];
+          bs.luFactor *= rem;
+          bs.clashCombLabel = sixCombCounts[i] === 1 ? '六合(×0.52)' : '被夾合(×0.04)';
+          for (const h of bs.hidden) { h.remFactor *= rem; h.effRatio *= rem; }
+        }
+      }
+
+      // 地支相沖 (含夾沖、隔位沖、六合緩衝)
+      const clashCounts = [0, 0, 0, 0];
+      const activeClashes = activeEvents.filter(e => e.type === '沖');
+      for (const ev of activeClashes) for (const idx of ev.idxs) clashCounts[idx]++;
+      for (const ev of activeClashes) {
+        const [i, j] = ev.idxs;
+        const isJiaChong = (ev.dist === 1) && (clashCounts[i] >= 2 || clashCounts[j] >= 2);
+        const buf = bufferSixCombs.find(b => b.clash === ev);
+        eventTags.push(`${branches[i]}${branches[j]}${ev.dist===2?'隔位':''}沖${buf?'(六合緩衝)':''}`);
+        for (const idx of [i, j]) {
+          const bs = bStates[idx];
+          let rem = 0;
+          if (ev.dist === 2) {
+            rem = 0.75;
+            bs.clashCombLabel = `隔位沖(×0.75)`;
+          } else if (isJiaChong) {
+            rem = clashCounts[idx] >= 2 ? 0 : 0.5;
+            bs.clashCombLabel = clashCounts[idx] >= 2 ? '被夾沖化零' : '夾沖(×0.5)';
+          } else if (buf) {
+            const baseRep = ev.clashType === '專氣' ? 1.0 : (ev.clashType === '長生' ? 0.75 : 0.5);
+            const netRep = Math.max(0, baseRep - 0.48);
+            rem = Math.round((1 - netRep / baseRep) * 100) / 100;
+            bs.clashCombLabel = `沖逢六合緩衝(×${rem})`;
+          } else {
+            rem = 0;
+            bs.clashCombLabel = `${ev.clashType}相沖`;
+          }
+
+          if (ev.clashType === '專氣') {
+            bs.luFactor *= rem;
+            for (const h of bs.hidden) { h.remFactor *= rem; h.effRatio *= rem; }
+          } else if (ev.clashType === '長生') {
+            bs.luFactor *= rem;
+            if (bs.branch === '亥') {
+              const newRen = 0.5 * rem + 0.13;
+              const newJia = 0.25 * rem + 0.12;
+              bs.hidden[0].effRatio = newRen; bs.hidden[0].remFactor = newRen / 0.63;
+              bs.hidden[1].effRatio = newJia; bs.hidden[1].remFactor = newJia / 0.37;
+            } else {
+              for (const h of bs.hidden) {
+                if (h.stem !== '戊') { h.remFactor *= rem; h.effRatio *= rem; }
+              }
+            }
+          } else if (ev.clashType === '墓庫') {
+            for (let k = 1; k < bs.hidden.length; k++) {
+              bs.hidden[k].remFactor *= rem; bs.hidden[k].effRatio *= rem;
+            }
+          }
+        }
+      }
+
+      // 天干狀態與沖合
+      const sStates = stems.map((st, idx) => {
+        const el = STEM_EL[st];
+        const tg = idx === 2 ? '日元' : getTenGod(dmEl, el);
+        const baseScore = idx === 2 ? 0 : TENGOD_SCORE[tg];
+        const posW = STEM_POS_W[idx];
+        const posScore = baseScore / 100 * posW;
+        return {
+          idx, stem: st, el, tg, baseScore, posW, posScore,
+          effScore: posScore, remFactor: 1.0,
+          isTransformed: false, transEl: null, transQty: 0, residualRatio: 1.0,
+          label: '', roots: [], totalScore: 0
+        };
+      });
+
+      const ymKey = stems[0] + stems[1];
+      const ymCombEl = STEM_COMB[ymKey];
+      if (ymCombEl) {
+        const mBs = bStates[1];
+        let monthHasEl = false;
+        let curMonthMainEl = monthMainEl;
+        if (mBs.isTransformed) {
+          if (mBs.transEl === ymCombEl) monthHasEl = true;
+          if (mBs.residualRatio > 0 && HIDDEN[mBs.branch].some(([s]) => STEM_EL[s] === ymCombEl)) monthHasEl = true;
+          curMonthMainEl = mBs.transEl;
+        } else {
+          monthHasEl = HIDDEN[mBs.branch].some(([s]) => STEM_EL[s] === ymCombEl);
+        }
+        if (monthHasEl && EL_CTRL[curMonthMainEl] !== ymCombEl) {
+          eventTags.push(`年月${ymKey}合化${ymCombEl}`);
+          for (const idx of [0, 1]) {
+            const ss = sStates[idx];
+            ss.isTransformed = true; ss.transEl = ymCombEl;
+            ss.transQty = mode === 'simple' ? 1.0 : 0.8;
+            ss.residualRatio = mode === 'simple' ? 0 : 0.2;
+            const newPos = TENGOD_SCORE[getTenGod(dmEl, ymCombEl)] / 100 * ss.posW;
+            ss.effScore = newPos * ss.transQty + ss.posScore * ss.residualRatio;
+            ss.label = `五合化${ymCombEl}`;
+          }
+        } else {
+          let combRem = 0.52;
+          let hasGapClash = false;
+          if (mode === 'exact' && STEM_CLASH.has(stems[1] + stems[3])) {
+            combRem = 0.645; hasGapClash = true;
+          }
+          eventTags.push(`年月${ymKey}合不化`);
+          for (const idx of [0, 1]) {
+            sStates[idx].remFactor = combRem;
+            sStates[idx].effScore = sStates[idx].posScore * combRem;
+            sStates[idx].label = hasGapClash ? '五合逢隔沖(×0.645)' : '五合不化(×0.52)';
+          }
+        }
+      } else if (STEM_CLASH.has(ymKey)) {
+        eventTags.push(`年月${ymKey}相沖`);
+        for (const idx of [0, 1]) {
+          sStates[idx].remFactor = 0.5;
+          sStates[idx].effScore = sStates[idx].posScore * 0.5;
+          sStates[idx].label = '緊貼沖(×0.5)';
+        }
+      }
+
+      if (!ymCombEl && mode === 'exact' && STEM_CLASH.has(stems[1] + stems[3])) {
+        eventTags.push(`月時${stems[1]}${stems[3]}隔位沖`);
+        for (const idx of [1, 3]) {
+          sStates[idx].remFactor *= 0.875;
+          sStates[idx].effScore = sStates[idx].posScore * sStates[idx].remFactor;
+          sStates[idx].label = (sStates[idx].label ? sStates[idx].label + '+' : '') + '隔位沖(×0.875)';
+        }
+      }
+
+      // 天干得根增值
+      for (const idx of [0, 1, 3]) {
+        const ss = sStates[idx];
+        let addSum = 0;
+        const effEl = ss.isTransformed ? ss.transEl : ss.el;
+        for (let bIdx = 0; bIdx < 4; bIdx++) {
+          const bs = bStates[bIdx];
+          const dFac = DIST_FACTOR[Math.abs(idx - bIdx)];
+          if (bs.isTransformed) {
+            if (bs.transEl === effEl && effEl !== '土') {
+              const val = ss.effScore * 0.5 * dFac * bs.transQty;
+              addSum += val;
+              ss.roots.push({ text: `祿根在${POS_NAMES[bIdx]}${bs.branch}(化${bs.transEl})`, val });
+            } else if (bs.transEl === '土' && effEl === '土') {
+              const val = ss.effScore * 0.25 * dFac * bs.transQty;
+              addSum += val;
+              ss.roots.push({ text: `墓根在${POS_NAMES[bIdx]}${bs.branch}(化土)`, val });
+            }
+            if (bs.residualRatio > 0) {
+              const rootInfo = getStemRootOnNormalBranch(effEl, bs.branch, bs.hidden);
+              if (rootInfo) {
+                const val = ss.effScore * rootInfo.baseCoeff * dFac * bs.residualRatio;
+                addSum += val;
+                ss.roots.push({ text: `${rootInfo.type}在${POS_NAMES[bIdx]}${bs.branch}餘`, val });
+              }
+            }
+          } else {
+            const rootInfo = getStemRootOnNormalBranch(effEl, bs.branch, bs.hidden);
+            if (rootInfo) {
+              const val = ss.effScore * rootInfo.baseCoeff * dFac * rootInfo.branchFactor;
+              addSum += val;
+              ss.roots.push({ text: `${rootInfo.type}在${POS_NAMES[bIdx]}${bs.branch}`, val });
+            }
+          }
+        }
+        ss.totalScore = ss.effScore + addSum;
+      }
+
+      // 地支計分與透干增值
+      for (let bIdx = 0; bIdx < 4; bIdx++) {
+        const bs = bStates[bIdx];
+        bs.details = [];
+        let bTotal = 0;
+        if (bs.isTransformed) {
+          const tg = getTenGod(dmEl, bs.transEl);
+          const basePos = TENGOD_SCORE[tg] * bs.transQty / 100 * bs.posW;
+          let touAdd = 0;
+          const touList = [];
+          for (const sIdx of [0, 1, 3]) {
+            const ss = sStates[sIdx];
+            const sEffEl = ss.isTransformed ? ss.transEl : ss.el;
+            if (sEffEl === bs.transEl) {
+              const val = basePos * 0.5 * DIST_FACTOR[Math.abs(bIdx - sIdx)] * ss.remFactor;
+              touAdd += val;
+              touList.push({ text: `透${POS_NAMES[sIdx]}${ss.stem}`, val });
+            }
+          }
+          bs.details.push({ label: `${bs.transQty}個${bs.transEl}`, tg, basePos, touList, total: basePos + touAdd });
+          bTotal += basePos + touAdd;
+
+          if (bs.residualRatio > 0) {
+            for (const h of bs.hidden) {
+              const hTg = getTenGod(dmEl, h.el);
+              const hBasePos = TENGOD_SCORE[hTg] * h.origRatio * bs.residualRatio / 100 * bs.posW;
+              let hTouAdd = 0;
+              const hTouList = [];
+              for (const sIdx of [0, 1, 3]) {
+                const ss = sStates[sIdx];
+                if ((ss.isTransformed ? ss.transEl : ss.el) === h.el) {
+                  const val = hBasePos * 0.5 * DIST_FACTOR[Math.abs(bIdx - sIdx)] * ss.remFactor;
+                  hTouAdd += val;
+                  hTouList.push({ text: `透${POS_NAMES[sIdx]}${ss.stem}`, val });
+                }
+              }
+              bs.details.push({ label: `餘氣${h.stem}`, tg: hTg, basePos: hBasePos, touList: hTouList, total: hBasePos + hTouAdd });
+              bTotal += hBasePos + hTouAdd;
+            }
+          }
+        } else if (bs.isLu) {
+          const luBase = bs.posW * bs.luFactor;
+          const luTouList = bs.extraScore !== 0 ? [{ text: bs.extraNote, val: bs.extraScore }] : [];
+          bs.details.push({ label: '日元祿神', tg: '比', basePos: luBase, touList: luTouList, total: luBase + bs.extraScore });
+          bTotal += luBase + bs.extraScore;
+          for (const h of bs.hidden) {
+            const hTg = getTenGod(dmEl, h.el);
+            const hBasePos = TENGOD_SCORE[hTg] * h.effRatio / 100 * bs.posW;
+            let hTouAdd = 0;
+            const hTouList = [];
+            for (const sIdx of [0, 1, 3]) {
+              const ss = sStates[sIdx];
+              if ((ss.isTransformed ? ss.transEl : ss.el) === h.el) {
+                const val = hBasePos * 0.5 * DIST_FACTOR[Math.abs(bIdx - sIdx)] * ss.remFactor;
+                hTouAdd += val;
+                hTouList.push({ text: `透${POS_NAMES[sIdx]}${ss.stem}`, val });
+              }
+            }
+            bs.details.push({ label: `${h.stem}(只計透干)`, tg: hTg, basePos: hBasePos, touList: hTouList, total: hTouAdd });
+            bTotal += hTouAdd;
+          }
+        } else {
+          for (const h of bs.hidden) {
+            const hTg = getTenGod(dmEl, h.el);
+            const hBasePos = TENGOD_SCORE[hTg] * h.effRatio / 100 * bs.posW;
+            let hTouAdd = 0;
+            const hTouList = [];
+            for (const sIdx of [0, 1, 3]) {
+              const ss = sStates[sIdx];
+              if ((ss.isTransformed ? ss.transEl : ss.el) === h.el) {
+                const val = hBasePos * 0.5 * DIST_FACTOR[Math.abs(bIdx - sIdx)] * ss.remFactor;
+                hTouAdd += val;
+                hTouList.push({ text: `透${POS_NAMES[sIdx]}${ss.stem}`, val });
+              }
+            }
+            bs.details.push({ label: h.stem, tg: hTg, basePos: hBasePos, touList: hTouList, total: hBasePos + hTouAdd });
+            bTotal += hBasePos + hTouAdd;
+          }
+        }
+        bs.totalScore = bTotal;
+      }
+
+      const stemSum = sStates[0].totalScore + sStates[1].totalScore + sStates[3].totalScore;
+      const monthScore = bStates[1].totalScore;
+      const otherBranchSum = bStates[0].totalScore + bStates[2].totalScore + bStates[3].totalScore;
+      const rawTotal = stemSum + monthScore + otherBranchSum;
+
+      // 殺印相生（負能轉正）
+      let shaYinFlip = null;
+      if (enableShaYin && (dmEl === '木' || dmEl === '火')) {
+        const yS = sStates[0], mS = sStates[1], hS = sStates[3];
+        if (!yS.isTransformed && !mS.isTransformed && yS.tg === '官' && mS.tg === '印') {
+          const yinTotal = mS.totalScore + (hS.tg === '印' && !hS.isTransformed ? hS.totalScore : 0);
+          if (yinTotal >= Math.abs(yS.totalScore)) {
+            shaYinFlip = { type: '天干殺印相生', target: `年干${yS.stem}`, oldVal: yS.totalScore, delta: Math.abs(yS.totalScore) * 2 };
+            eventTags.push(`天干殺印相生(${yS.stem}殺負能轉正)`);
+          }
+        }
+        if (!shaYinFlip) {
+          const yB = bStates[0], mB = bStates[1];
+          if (!yB.isTransformed && !mB.isTransformed && yB.totalScore < 0) {
+            const ok = (dmEl === '木' && yB.branch === '酉' && mB.branch === '子') ||
+                       (dmEl === '火' && yB.branch === '子' && mB.branch === '卯');
+            if (ok && mB.totalScore >= Math.abs(yB.totalScore)) {
+              shaYinFlip = { type: '地支專氣殺印相生', target: `年支${yB.branch}`, oldVal: yB.totalScore, delta: Math.abs(yB.totalScore) * 2 };
+              eventTags.push(`地支殺印相生(${yB.branch}殺負能轉正)`);
+            }
+          }
+        }
+      }
+
+      const finalTotal = rawTotal + (shaYinFlip ? shaYinFlip.delta : 0);
+
+      // 格局與用神判定 (第三、六、十篇)
+      const elByTg = {};
+      for (const e of ['木','火','土','金','水']) elByTg[getTenGod(dmEl, e)] = e;
+
+      const hasStemYin = [0, 1, 3].some(i => sStates[i].tg === '印' && !sStates[i].isTransformed);
+      const hasBranchYin = [0, 1, 2, 3].some(i => bStates[i].details.some(d => d.tg === '印' && Math.abs(d.total) > 5));
+
+      let pattern = '';
+      let xiTgs = [], jiTgs = [], xiNote = '', jiNote = '';
+      let favorPositive = false; // 大運正分是否為吉
+
+      if (finalTotal > 260) {
+        pattern = '真從強 / 真專旺';
+        xiTgs = ['印', '比', '食']; jiTgs = ['財', '官'];
+        xiNote = '印比最吉，食傷次吉'; jiNote = '最忌官殺破局';
+        favorPositive = true;
+      } else if (finalTotal > 210) {
+        pattern = '假從強 / 專旺';
+        xiTgs = ['印', '比']; jiTgs = ['食', '財', '官'];
+        xiNote = '順其強勢用印比'; jiNote = '食傷恐破局，最忌官殺';
+        favorPositive = true;
+      } else if (finalTotal < -260) {
+        pattern = '真從弱格';
+        xiTgs = ['食', '財', '官']; jiTgs = ['印', '比'];
+        xiNote = '順其弱勢用食財官'; jiNote = '最忌比劫逆勢';
+        favorPositive = false;
+      } else if (finalTotal < -210) {
+        pattern = '假從弱格';
+        xiTgs = ['食', '財', '官']; jiTgs = ['印', '比'];
+        xiNote = '從弱用食財官'; jiNote = '忌印比逆勢破局';
+        favorPositive = false;
+      } else if (finalTotal >= 0) {
+        pattern = finalTotal > 100 ? '正格大身強' : (finalTotal < 20 ? '正格小身強' : '正格身強');
+        favorPositive = false;
+        if (hasStemYin) {
+          xiTgs = ['食', '財']; jiTgs = ['印', '比', '官'];
+          xiNote = '天干見印，用食財'; jiNote = '官生印助身，忌官印比';
+        } else {
+          xiTgs = ['食', '財', '官']; jiTgs = ['印', '比'];
+          xiNote = hasBranchYin ? '地支見印，官殺須斟酌' : '無印，食財官皆可用';
+          jiNote = '忌印比生扶';
+        }
+      } else {
+        pattern = finalTotal < -100 ? '正格大身弱' : (finalTotal > -20 ? '正格小身弱' : '正格身弱');
+        favorPositive = true;
+        if (hasStemYin) {
+          xiTgs = ['官', '印', '比']; jiTgs = ['食', '財'];
+          xiNote = '天干見印，殺印相生可用官'; jiNote = '忌食傷財星耗洩';
+        } else {
+          xiTgs = ['印', '比']; jiTgs = ['食', '財', '官'];
+          xiNote = hasBranchYin ? '地支見印，官殺須斟酌' : '無印，用印比扶身';
+          jiNote = '忌食財官剋洩';
+        }
+      }
+
+      // 化學變化與結構警示偵測
+      const chemNotes = [];
+      if (STEM_CLASH.has(stems[1] + stems[2])) chemNotes.push('月干沖日元：化學變化影響性格或與父緣分較薄（不扣能量分）');
+      if (STEM_CLASH.has(stems[2] + stems[3])) chemNotes.push('時干沖日元：留意性格衝動或子女宮互動（不扣能量分）');
+      if (STEM_COMB[stems[1] + stems[2]] || STEM_COMB[stems[2] + stems[3]]) chemNotes.push('日元與鄰干相合：有感情牽絆之化學作用（日元能量為0，不可合化）');
+      if (SIX_CLASH[branches[2] + branches[3]] && STEM_CLASH.has(stems[2] + stems[3])) chemNotes.push('日時柱天沖地沖：根基波動較大');
+      if (Math.abs(finalTotal) <= 50) chemNotes.push('總分值在 50 內：若五行流通則為中和好局；若偏枯無流通則易受大運劇烈衝擊');
+      if (Math.abs(finalTotal) > 120 && Math.abs(finalTotal) <= 210) chemNotes.push('總分值超過 120：五行較偏側一邊，較難遇上 R > 0.5 之強吉運');
+
+      return {
+        pillars, dmStem, dmEl, mode,
+        stemSum: round1(stemSum),
+        monthScore: round1(monthScore),
+        otherBranchSum: round1(otherBranchSum),
+        rawTotal: round1(rawTotal),
+        finalTotal: round1(finalTotal),
+        shaYinFlip, eventTags, chemNotes,
+        pattern, favorPositive,
+        xiEls: xiTgs.map(t => elByTg[t]),
+        jiEls: jiTgs.map(t => elByTg[t]),
+        xiNote, jiNote,
+        sStates, bStates
+      };
+    }
+
+    // =========================================================================
+    // 3. 大運 (60分) 與 歲運 (40分) 入局計算引擎 (第八篇)
+    // =========================================================================
+    function evaluateDynamicStem(stem, baseWeight, chart, extraBranches = [], extraStems = []) {
+      const dmEl = chart.dmEl;
+      const el = STEM_EL[stem];
+      let tg = getTenGod(dmEl, el);
+      let posScore = TENGOD_SCORE[tg] / 100 * baseWeight;
+      let remFactor = 1.0;
+      let transEl = null;
+      let clashCombNote = '';
+
+      // 檢查與原局年/月/時干及額外動態天干(如歲干對運干)的沖合
+      const targetStems = [
+        ...([0,1,3].map(i => ({ stem: chart.sStates[i].stem, rem: chart.sStates[i].remFactor, name: POS_NAMES[i] + '干' }))),
+        ...extraStems
+      ];
+      const monthHasEl = (tEl) => {
+        const mBs = chart.bStates[1];
+        if (mBs.isTransformed) {
+          return mBs.transEl === tEl || (mBs.residualRatio > 0 && HIDDEN[mBs.branch].some(([s]) => STEM_EL[s] === tEl));
+        }
+        return HIDDEN[mBs.branch].some(([s]) => STEM_EL[s] === tEl);
+      };
+      const curMonthMainEl = chart.bStates[1].isTransformed ? chart.bStates[1].transEl : BRANCH_MAIN_EL[chart.bStates[1].branch];
+
+      let clashCnt = 0, combCnt = 0;
+      for (const ts of targetStems) {
+        const pair = stem + ts.stem;
+        if (STEM_COMB[pair]) {
+          const cEl = STEM_COMB[pair];
+          if (monthHasEl(cEl) && EL_CTRL[curMonthMainEl] !== cEl) {
+            transEl = cEl;
+            tg = getTenGod(dmEl, cEl);
+            posScore = TENGOD_SCORE[tg] / 100 * baseWeight;
+            clashCombNote = `與${ts.name}${ts.stem}合化${cEl}`;
+            break;
+          } else {
+            combCnt++;
+            clashCombNote = `與${ts.name}${ts.stem}合不化`;
+          }
+        } else if (STEM_CLASH.has(pair)) {
+          clashCnt++;
+          clashCombNote = `與${ts.name}${ts.stem}相沖`;
+        }
+      }
+      if (!transEl) {
+        if (clashCnt >= 2) { remFactor = 0; clashCombNote = '受二干夾沖化零'; }
+        else if (clashCnt === 1 && combCnt === 0) { remFactor = 0.5; clashCombNote += '(×0.5)'; }
+        else if (combCnt >= 2 && clashCnt === 0) { remFactor = 0.04; clashCombNote = '受二干夾合(×0.04)'; }
+        else if (combCnt === 1 && clashCnt === 0) { remFactor = 0.52; clashCombNote += '(×0.52)'; }
+        else if (clashCnt === 1 && combCnt === 1) { remFactor = 1.0; clashCombNote = '一沖一合抵消'; }
+      }
+      const effScore = posScore * remFactor;
+      const effEl = transEl || el;
+
+      // 得根於原局四支 + 額外動態地支 (皆視同同柱, 距離係數 = 1.0)
+      const roots = [];
+      let addSum = 0;
+      for (const bs of chart.bStates) {
+        if (bs.isTransformed) {
+          if (bs.transEl === effEl && effEl !== '土') {
+            const val = effScore * 0.5 * bs.transQty;
+            addSum += val;
+            roots.push({ text: `祿根${POS_NAMES[bs.idx]}${bs.branch}化`, val });
+          }
+          if (bs.residualRatio > 0) {
+            const ri = getStemRootOnNormalBranch(effEl, bs.branch, bs.hidden);
+            if (ri) {
+              const val = effScore * ri.baseCoeff * bs.residualRatio;
+              addSum += val;
+              roots.push({ text: `${ri.type}${POS_NAMES[bs.idx]}${bs.branch}餘`, val });
+            }
+          }
+        } else {
+          const ri = getStemRootOnNormalBranch(effEl, bs.branch, bs.hidden);
+          if (ri) {
+            const val = effScore * ri.baseCoeff * ri.branchFactor;
+            addSum += val;
+            roots.push({ text: `${ri.type}${POS_NAMES[bs.idx]}${bs.branch}`, val });
+          }
+        }
+      }
+      for (const eb of extraBranches) {
+        const dummyH = HIDDEN[eb.branch].map(([s, r]) => ({ stem: s, el: STEM_EL[s], origRatio: r, effRatio: r, remFactor: 1.0 }));
+        const ri = getStemRootOnNormalBranch(effEl, eb.branch, dummyH);
+        if (ri) {
+          const val = effScore * ri.baseCoeff * ri.branchFactor;
+          addSum += val;
+          roots.push({ text: `${ri.type}${eb.name}${eb.branch}`, val });
+        }
+      }
+
+      return {
+        char: stem, tg, basePos: posScore, effScore, clashCombNote, roots, total: effScore + addSum,
+        details: [{ label: transEl ? `化${transEl}` : stem, tg, basePos: posScore, clashNote: clashCombNote, adds: roots, total: effScore + addSum }]
+      };
+    }
+
+    function evaluateDynamicBranch(branch, baseWeight, chart, extraStems = [], extraBranches = []) {
+      const dmEl = chart.dmEl;
+      const allStemEls = new Set([
+        ...chart.pillars.map(p => STEM_EL[p.stem]),
+        ...extraStems.map(s => STEM_EL[s.stem])
+      ]);
+      const curMonthMainEl = chart.bStates[1].isTransformed ? chart.bStates[1].transEl : BRANCH_MAIN_EL[chart.bStates[1].branch];
+      const allowMonth = (tEl) => EL_CTRL[curMonthMainEl] !== tEl;
+
+      const origBranches = chart.pillars.map(p => p.branch);
+      const allTargetBranches = [
+        ...origBranches.map((b, i) => ({ branch: b, name: POS_NAMES[i] + '支' })),
+        ...extraBranches
+      ];
+
+      // 判定大運/歲運地支入局最強的合化或沖合 (皆視同緊貼)
+      let bestTransEl = null, bestTransLabel = '', bestForce = 0;
+      let clashNote = '', remFactor = 1.0, clashType = null;
+
+      // 檢查三會
+      for (const tm of THREE_MEET) {
+        if (tm.branches.includes(branch)) {
+          const others = tm.branches.filter(b => b !== branch);
+          if (others.every(o => allTargetBranches.some(tb => tb.branch === o))) {
+            if (allStemEls.has(tm.el) && 5.25 > bestForce) {
+              bestForce = 5.25; bestTransEl = tm.el; bestTransLabel = `三會化${tm.el}`;
+            }
+          }
+        }
+      }
+      // 檢查三合
+      for (const tc of THREE_COMB) {
+        if (tc.branches.includes(branch)) {
+          const others = tc.branches.filter(b => b !== branch);
+          if (others.every(o => allTargetBranches.some(tb => tb.branch === o))) {
+            if (allStemEls.has(tc.el) && allowMonth(tc.el) && 3.44 > bestForce) {
+              bestForce = 3.44; bestTransEl = tc.el; bestTransLabel = `三合化${tc.el}`;
+            }
+          }
+        }
+      }
+      // 檢查半合化
+      for (const tc of THREE_COMB) {
+        if (!bestTransEl && tc.branches.includes(branch)) {
+          const partnerHit = allTargetBranches.find(tb =>
+            (branch === tc.zq && (tb.branch === tc.cs || tb.branch === tc.mk)) ||
+            (tb.branch === tc.zq && (branch === tc.cs || branch === tc.mk))
+          );
+          if (partnerHit && allStemEls.has(tc.el) && allowMonth(tc.el) && 2.05 > bestForce) {
+            bestForce = 2.05; bestTransEl = tc.el; bestTransLabel = `與${partnerHit.name}半合化${tc.el}`;
+          }
+        }
+      }
+      // 檢查六合化
+      for (const tb of allTargetBranches) {
+        const key = branch + tb.branch;
+        if (SIX_COMB[key]) {
+          const el = SIX_COMB[key];
+          if (allStemEls.has(el) && allowMonth(el) && SIX_COMB_FORCE[key] > bestForce) {
+            bestForce = SIX_COMB_FORCE[key]; bestTransEl = el; bestTransLabel = `與${tb.name}六合化${el}`;
+          }
+        }
+      }
+
+      // 檢查沖與不化合（若未成化，或沖力大於化局）
+      let hasHalfUn = false, sixUnCnt = 0;
+      const clashes = [];
+      for (const tb of allTargetBranches) {
+        const key = branch + tb.branch;
+        if (SIX_CLASH[key]) clashes.push({ cType: SIX_CLASH[key], name: tb.name, force: SIX_CLASH[key]==='專氣'?2.0:(SIX_CLASH[key]==='長生'?1.5:1.0) });
+        if (SIX_COMB[key] && !bestTransEl) sixUnCnt++;
+        for (const tc of THREE_COMB) {
+          if ((branch === tc.zq && (tb.branch === tc.cs || tb.branch === tc.mk)) ||
+              (tb.branch === tc.zq && (branch === tc.cs || branch === tc.mk))) {
+            hasHalfUn = true;
+          }
+        }
+      }
+
+      // 若最強沖 > bestForce 且不是被兩合牽制住，則以沖論
+      const maxClash = clashes.sort((a,b) => b.force - a.force)[0];
+      if (maxClash && maxClash.force > bestForce) {
+        // 檢查是否被半合不化 + 六合不化 留住 (例如許瑋倫丙戌歲支戌: 午戌半合1.25 + 卯戌六合0.96 > 辰戌沖1.0)
+        const holdForce = (hasHalfUn ? 1.25 : 0) + (sixUnCnt * 0.96);
+        if (holdForce > maxClash.force) {
+          bestTransEl = null;
+          clashNote = `合局留住解${maxClash.name}沖`;
+        } else {
+          bestTransEl = null;
+          clashType = maxClash.cType;
+          if (sixUnCnt > 0 && !hasHalfUn) {
+            const baseRep = clashType === '專氣' ? 1.0 : (clashType === '長生' ? 0.75 : 0.5);
+            remFactor = Math.round((1 - Math.max(0, baseRep - 0.48) / baseRep) * 100) / 100;
+            clashNote = `與${maxClash.name}沖逢六合緩衝(×${remFactor})`;
+          } else {
+            remFactor = 0;
+            clashNote = `與${maxClash.name}${clashType}相沖`;
+          }
+        }
+      } else if (!bestTransEl) {
+        if (hasHalfUn) {
+          remFactor = 1.0; clashNote = '半合不化(無扣減)';
+        } else if (sixUnCnt >= 2) {
+          remFactor = 0.04; clashNote = '受二支夾合(×0.04)';
+        } else if (sixUnCnt === 1) {
+          remFactor = 0.52; clashNote = '六合不化(×0.52)';
+        }
+      }
+
+      const targetStems = [
+        ...([0,1,3].map(i => ({ stem: chart.sStates[i].stem, el: chart.sStates[i].isTransformed ? chart.sStates[i].transEl : chart.sStates[i].el, rem: chart.sStates[i].remFactor, name: POS_NAMES[i] + '干' }))),
+        ...extraStems.map(s => ({ stem: s.stem, el: STEM_EL[s.stem], rem: s.rem || 1.0, name: s.name }))
+      ];
+
+      const details = [];
+      let total = 0;
+
+      if (bestTransEl) {
+        const tg = getTenGod(dmEl, bestTransEl);
+        const basePos = TENGOD_SCORE[tg] / 100 * baseWeight;
+        let addSum = 0;
+        const adds = [];
+        for (const ts of targetStems) {
+          if (ts.el === bestTransEl) {
+            const val = basePos * 0.5 * ts.rem;
+            addSum += val;
+            adds.push({ text: `透${ts.name}${ts.stem}`, val });
+          }
+        }
+        details.push({ label: `化${bestTransEl}`, tg, basePos, clashNote: bestTransLabel, adds, total: basePos + addSum });
+        total = basePos + addSum;
+      } else {
+        const isLu = DM_LU_BRANCHES[dmEl].includes(branch);
+        const hList = HIDDEN[branch].map(([s, r]) => {
+          let effR = r;
+          if (clashType === '專氣') effR = r * remFactor;
+          else if (clashType === '長生') {
+            if (branch === '亥') effR = s === '壬' ? (0.5 * remFactor + 0.13) : (0.25 * remFactor + 0.12);
+            else if (s !== '戊') effR = r * remFactor;
+          } else if (clashType === '墓庫') {
+            if (s !== HIDDEN[branch][0][0]) effR = r * remFactor;
+          } else {
+            effR = r * remFactor;
+          }
+          return { stem: s, el: STEM_EL[s], effR };
+        });
+
+        if (isLu) {
+          const luEff = baseWeight * (clashType === '墓庫' ? 1.0 : remFactor);
+          details.push({ label: '日元祿神', tg: '比', basePos: luEff, clashNote, adds: [], total: luEff });
+          total += luEff;
+          for (const h of hList) {
+            const hTg = getTenGod(dmEl, h.el);
+            const hBase = TENGOD_SCORE[hTg] * h.effR / 100 * baseWeight;
+            let addSum = 0; const adds = [];
+            for (const ts of targetStems) {
+              if (ts.el === h.el) {
+                const val = hBase * 0.5 * ts.rem;
+                addSum += val;
+                adds.push({ text: `透${ts.name}${ts.stem}`, val });
+              }
+            }
+            details.push({ label: `${h.stem}(透干)`, tg: hTg, basePos: hBase, clashNote: '', adds, total: addSum });
+            total += addSum;
+          }
+        } else {
+          for (const h of hList) {
+            const hTg = getTenGod(dmEl, h.el);
+            const hBase = TENGOD_SCORE[hTg] * h.effR / 100 * baseWeight;
+            let addSum = 0; const adds = [];
+            for (const ts of targetStems) {
+              if (ts.el === h.el) {
+                const val = hBase * 0.5 * ts.rem;
+                addSum += val;
+                adds.push({ text: `透${ts.name}${ts.stem}`, val });
+              }
+            }
+            details.push({ label: h.stem, tg: hTg, basePos: hBase, clashNote, adds, total: hBase + addSum });
+            total += hBase + addSum;
+          }
+        }
+      }
+
+      return { char: branch, clashCombNote: bestTransLabel || clashNote, details, total };
+    }
+
+    function calcRValue(M, L) {
+      if (M === 0 && L === 0) return 0;
+      return L / Math.sqrt(M * M + L * L);
+    }
+
+    function isLuckFavorable(chart, L) {
+      if (Math.abs(L) < 0.05) return 0;
+      return chart.favorPositive ? (L > 0 ? 1 : -1) : (L < 0 ? 1 : -1);
+    }
+
+    function getRComment(R, fav) {
+      const a = Math.abs(R);
+      if (a < 0.18 || fav === 0) return '平運（影響微弱，看歲運主導）';
+      if (fav > 0) {
+        if (a >= 0.6) return '大吉運（機遇顯著突破）';
+        if (a >= 0.5) return '中上吉運（發展順遂）';
+        return '小吉運（平穩向好）';
+      } else {
+        if (a >= 0.75) return '重度惡運（務必保守謹慎）';
+        if (a >= 0.5) return '中重惡運（阻力明顯）';
+        return '小惡運（偶有波折）';
+      }
+    }
+
+    // =========================================================================
+    // 4. 應用狀態與介面渲染邏輯 (公開版)
+    // =========================================================================
+    const state = {
+      pillars: [
+        { stem: '庚', branch: '午' },
+        { stem: '辛', branch: '巳' },
+        { stem: '庚', branch: '辰' },
+        { stem: '辛', branch: '巳' }
+      ],
+      mode: 'exact',
+      enableShaYin: true,
+      activeCaseName: '範例排盤 1990/5/15',
+      luckDir: 1,
+      startLuckYear: 1993,
+      selectedLuckIdx: 0,
+      luckCombineMode: false,
+      luckStemWeight: 30,
+      simLuckType: 'stem',
+      simLuckChar: '壬',
+      simLuckStem: '壬',
+      simLuckBranch: '午',
+      simYearStem: '丙',
+      simYearBranch: '午',
+      simIncludeYear: true,
+      chartObj: null,
+      luckChartInstance: null,
+      annualChartInstance: null,
+      monthlyChartInstance: null,
+      dailyChartInstance: null,
+      selectedDrillYear: null,
+      selectedDrillMonthIdx: 0,
+      savedRecords: []
+    };
+
+    function initSelectors() {
+      const stemIds = ['yStem','mStem','dStem','hStem','simYearStem'];
+      const branchIds = ['yBranch','mBranch','dBranch','hBranch','simYearBranch'];
+      for (const id of stemIds) {
+        const el = document.getElementById(id);
+        el.innerHTML = STEMS.map(s => `<option value="${s}">${s}</option>`).join('');
+      }
+      for (const id of branchIds) {
+        const el = document.getElementById(id);
+        el.innerHTML = BRANCHES.map(b => `<option value="${b}">${b}</option>`).join('');
+      }
+
+      const initSolar = solarToBazi(1990, 5, 15, 10, 30, 'F', 114.17, 8, true);
+      state.pillars = initSolar.pillars;
+      state.luckDir = initSolar.luckDir;
+      state.startLuckYear = initSolar.startLuckYear;
+      document.getElementById('trueSolarInfo').textContent = `已校正 ${initSolar.trueOffsetMin >= 0 ? '+' : ''}${initSolar.trueOffsetMin} 分鐘 → 真太陽時 ${initSolar.effTimeStr}`;
+      syncPillarSelectors();
+      syncSimCharSelect();
+    }
+
+    function syncPillarSelectors() {
+      document.getElementById('yStem').value = state.pillars[0].stem;
+      document.getElementById('yBranch').value = state.pillars[0].branch;
+      document.getElementById('mStem').value = state.pillars[1].stem;
+      document.getElementById('mBranch').value = state.pillars[1].branch;
+      document.getElementById('dStem').value = state.pillars[2].stem;
+      document.getElementById('dBranch').value = state.pillars[2].branch;
+      document.getElementById('hStem').value = state.pillars[3].stem;
+      document.getElementById('hBranch').value = state.pillars[3].branch;
+      document.getElementById('luckDirSelect').value = String(state.luckDir);
+      document.getElementById('luckStartYear').value = state.startLuckYear;
+    }
+
+    function ensureSimCombinedSelects() {
+      const sSel = document.getElementById('simLuckStem');
+      const bSel = document.getElementById('simLuckBranch');
+      if (sSel && sSel.options.length === 0) {
+        sSel.innerHTML = STEMS.map(s => `<option value="${s}">${s}</option>`).join('');
+        sSel.addEventListener('change', (e) => { state.simLuckStem = e.target.value; renderSimulator(state.chartObj); });
+      }
+      if (bSel && bSel.options.length === 0) {
+        bSel.innerHTML = BRANCHES.map(b => `<option value="${b}">${b}</option>`).join('');
+        bSel.addEventListener('change', (e) => { state.simLuckBranch = e.target.value; renderSimulator(state.chartObj); });
+      }
+      if (sSel && state.simLuckStem) sSel.value = state.simLuckStem;
+      if (bSel && state.simLuckBranch) bSel.value = state.simLuckBranch;
+    }
+
+    function syncSimCharSelect() {
+      const sel = document.getElementById('simLuckChar');
+      const list = state.simLuckType === 'stem' ? STEMS : BRANCHES;
+      sel.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (!list.includes(state.simLuckChar)) state.simLuckChar = list[0];
+      sel.value = state.simLuckChar;
+      document.getElementById('simLuckType').value = state.simLuckType;
+      document.getElementById('simYearStem').value = state.simYearStem;
+      document.getElementById('simYearBranch').value = state.simYearBranch;
+    }
+
+    function renderAll() {
+      const res = calculateChart(state.pillars, { mode: state.mode, enableShaYin: state.enableShaYin });
+      state.chartObj = res;
+      renderChartPanel(res);
+      renderLuckPanel(res);
+      refreshAiReportPreview();
+    }
+
+    function renderChartPanel(res) {
+      // Badge
+      const badge = document.getElementById('caseBadge');
+      if (state.activeCaseName) {
+        badge.textContent = state.activeCaseName;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      // 4-Pillar visual cards (Right-to-Left: 時, 日, 月, 年)
+      const order = [3, 2, 1, 0];
+      const grid = document.getElementById('baziVisualGrid');
+      grid.innerHTML = order.map(idx => {
+        const p = res.pillars[idx];
+        const ss = res.sStates[idx];
+        const bs = res.bStates[idx];
+        const sEl = STEM_EL[p.stem];
+        const bEl = BRANCH_MAIN_EL[p.branch];
+        const tgFull = idx === 2 ? '日元' : getTenGodFull(res.dmStem, p.stem);
+        const hiddenStr = HIDDEN[p.branch].map(([h]) => h).join('');
+        const isMonth = idx === 1;
+        return `
+          <div class="rounded-xl border ${isMonth ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200 bg-slate-50/60'} p-2.5 flex flex-col items-center">
+            <span class="text-[11px] font-semibold ${isMonth ? 'text-amber-800' : 'text-slate-500'}">${POS_NAMES[idx]}柱</span>
+            <span class="text-[11px] text-slate-500 mt-0.5">${tgFull}</span>
+            <div class="w-11 h-11 rounded-lg border flex items-center justify-center font-serif-tc text-2xl font-bold mt-1 el-${sEl}">${p.stem}</div>
+            <span class="text-[11px] mt-1 ${idx===2 ? 'text-slate-400' : scoreClass(ss.totalScore)}">${idx===2 ? '0' : fmtScore(ss.totalScore)}</span>
+            <div class="w-11 h-11 rounded-lg border flex items-center justify-center font-serif-tc text-2xl font-bold mt-1.5 el-${bEl}">${p.branch}</div>
+            <span class="text-[11px] mt-1 ${scoreClass(bs.totalScore)}">${fmtScore(bs.totalScore)}</span>
+            <span class="text-[10px] text-slate-400 mt-0.5">${bs.transLabel || hiddenStr}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Event summary tags
+      const evBar = document.getElementById('eventSummaryBar');
+      if (res.eventTags.length === 0) {
+        evBar.innerHTML = `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500">原局無明顯沖合變化</span>`;
+      } else {
+        evBar.innerHTML = res.eventTags.map(t => `<span class="px-2 py-0.5 rounded bg-slate-800 text-white font-medium">${t}</span>`).join('');
+      }
+
+      // KPIs
+      const kpiTotal = document.getElementById('kpiTotal');
+      kpiTotal.textContent = fmtScore(res.finalTotal);
+      kpiTotal.className = `text-2xl font-bold mt-0.5 ${scoreClass(res.finalTotal)}`;
+      document.getElementById('kpiSubRaw').textContent = res.shaYinFlip ? `原始 ${fmtScore(res.rawTotal)} → 殺印轉正` : (state.mode === 'exact' ? '精算模式' : '簡化模式');
+      document.getElementById('kpiPattern').textContent = res.pattern;
+      document.getElementById('kpiXi').innerHTML = res.xiEls.map(e => `<span class="inline-block px-1.5 py-0.5 rounded border text-xs mr-1 el-${e}">${e}</span>`).join('');
+      document.getElementById('kpiXiNote').textContent = res.xiNote;
+      document.getElementById('kpiJi').innerHTML = res.jiEls.map(e => `<span class="inline-block px-1.5 py-0.5 rounded border text-xs mr-1 el-${e}">${e}</span>`).join('');
+      document.getElementById('kpiJiNote').textContent = res.jiNote;
+
+      // Score scale pointer (-360 to +360 mapped to 0%..100%)
+      const clamped = Math.max(-340, Math.min(340, res.finalTotal));
+      const pct = ((clamped + 360) / 720) * 100;
+      document.getElementById('scorePointer').style.left = pct.toFixed(1) + '%';
+
+      document.getElementById('breakdownText').innerHTML =
+        `天干 <b class="${scoreClass(res.stemSum)}">${fmtScore(res.stemSum)}</b> ＋ 月令 <b class="${scoreClass(res.monthScore)}">${fmtScore(res.monthScore)}</b> ＋ 年日時支 <b class="${scoreClass(res.otherBranchSum)}">${fmtScore(res.otherBranchSum)}</b>` +
+        (res.shaYinFlip ? ` ＋ 殺印轉正 <b class="score-pos">${fmtScore(res.shaYinFlip.delta)}</b>` : '');
+      document.getElementById('flowHint').textContent = `總分絕對值 ${Math.abs(res.finalTotal).toFixed(1)}`;
+
+      // Chemical warnings
+      const chemBox = document.getElementById('chemicalNotes');
+      chemBox.innerHTML = res.chemNotes.map(n =>
+        `<span class="px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200/80 text-amber-900">💡 ${n}</span>`
+      ).join('');
+
+      // Stem Table
+      document.getElementById('stemTableSumBadge').textContent = `合計 ${fmtScore(res.stemSum)}`;
+      const sBody = document.getElementById('stemTableBody');
+      sBody.innerHTML = [0, 1, 3].map(idx => {
+        const ss = res.sStates[idx];
+        const rootHtml = ss.roots.length === 0 ? '<span class="text-slate-400">-</span>' :
+          ss.roots.map(r => `<div class="text-[11px]">${r.text}: <span class="${scoreClass(r.val)}">${fmtScore(r.val)}</span></div>`).join('');
+        const isFlipped = res.shaYinFlip && res.shaYinFlip.target === `年干${ss.stem}`;
+        return `
+          <tr>
+            <td class="font-serif-tc font-bold text-base text-el-${ss.el}">${POS_NAMES[idx]}${ss.stem}</td>
+            <td>${ss.tg}</td>
+            <td class="${scoreClass(ss.baseScore)}">${fmtScore(ss.baseScore)}</td>
+            <td class="${scoreClass(ss.posScore)}">${fmtScore(ss.posScore)}</td>
+            <td class="text-xs text-slate-600">${ss.label || '-'}</td>
+            <td>${rootHtml}</td>
+            <td class="text-right ${scoreClass(ss.totalScore)}">
+              ${fmtScore(ss.totalScore)}
+              ${isFlipped ? `<div class="text-[10px] text-emerald-700">轉正 ${fmtScore(-ss.totalScore)}</div>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Branch Table (月令 first, then 年、日、時 — matching book layout!)
+      document.getElementById('branchTableSumBadge').textContent = `月令 ${fmtScore(res.monthScore)}｜其餘 ${fmtScore(res.otherBranchSum)}`;
+      const bOrder = [1, 0, 2, 3];
+      const bBody = document.getElementById('branchTableBody');
+      let bRows = '';
+      for (const idx of bOrder) {
+        const bs = res.bStates[idx];
+        const rowSpan = bs.details.length;
+        bs.details.forEach((d, dIdx) => {
+          const touHtml = d.touList.length === 0 ? '<span class="text-slate-400">-</span>' :
+            d.touList.map(t => `<div class="text-[11px]">${t.text}: <span class="${scoreClass(t.val)}">${fmtScore(t.val)}</span></div>`).join('');
+          bRows += `
+            <tr class="${dIdx === 0 ? 'border-t border-slate-300' : ''}">
+              ${dIdx === 0 ? `<td rowspan="${rowSpan}" class="align-top bg-slate-50/70 font-serif-tc font-bold text-base text-el-${BRANCH_MAIN_EL[bs.branch]}">
+                <div>${idx===1?'月令':POS_NAMES[idx]+'支'} ${bs.branch}</div>
+                <div class="text-[11px] font-sans font-semibold mt-1 ${scoreClass(bs.totalScore)}">小計 ${fmtScore(bs.totalScore)}</div>
+              </td>` : ''}
+              <td class="font-medium">${d.label}</td>
+              <td>${d.tg}</td>
+              <td class="${scoreClass(d.basePos)}">${fmtScore(d.basePos)}</td>
+              <td class="text-xs text-slate-600">${dIdx === 0 ? (bs.transLabel || bs.clashCombLabel || '-') : ''}</td>
+              <td>${touHtml}</td>
+              <td class="text-right ${scoreClass(d.total)}">${fmtScore(d.total)}</td>
+            </tr>
+          `;
+        });
+      }
+      bBody.innerHTML = bRows;
+      renderNatalReading(res);
+    }
+
+    function renderNatalReading(res) {
+      const M = res.finalTotal;
+      const absM = Math.abs(M);
+      const isStrong = M >= 0;
+      const isTrueFollow = absM > 260;
+      const isFakeFollow = absM > 210 && absM <= 260;
+
+      // Required L thresholds for |R| = 0.50 (L = M / sqrt(3) ≈ 0.577M) and |R| = 0.60 (L = 0.75M)
+      const reqL50 = round1(absM / Math.sqrt(3));
+      const reqL60 = round1(absM * 0.75);
+
+      let levelBadge = '';
+      let mReading = '';
+      if (isTrueFollow) {
+        levelBadge = isStrong ? '真從強格｜順勢而行' : '真從弱格｜順勢而行';
+        mReading = `命局總分 <b>${fmtScore(M)}</b> 已超過 ±260 真從界線，代表${isStrong ? '生旺' : '剋耗'}之勢不可逆轉。批命時不可再用一般扶抑法逆勢抗衡，須<b>順其強勢／弱勢</b>取用；行運見順勢五行（${res.xiEls.join('、')}）反而大吉。`;
+      } else if (isFakeFollow) {
+        levelBadge = isStrong ? '假從強區間｜順勢防逆' : '假從弱區間｜順勢防逆';
+        mReading = `命局總分 <b>${fmtScore(M)}</b> 落在 210–260 假從界線內，原局大勢已成但仍有微弱逆黨。平日以順勢為佳（喜 ${res.xiEls.join('、')}），惟遇強旺逆運時較真從格更易引發起伏波折。`;
+      } else if (absM > 120) {
+        levelBadge = '正格偏側 (|M|>120)｜重看大運補救';
+        mReading = `命局總分 <b>${fmtScore(M)}</b> 屬正格${isStrong ? '身強' : '身弱'}，且絕對值超過 <b>120</b>。一般而言，總分逾 120 通常五行偏側較甚、流通受礙，大運需達約 <b>${reqL50} 分</b>才到 R=0.5 順運、<b>${reqL60} 分</b>才達 R=0.6 明顯突破，事業較難借運一飛沖天（女命若夫星透出得根且為用神則可例外）。`;
+      } else if (absM <= 30) {
+        levelBadge = '近中和格局 (|M|≤30)｜運勢敏感度高';
+        mReading = `命局總分 <b>${fmtScore(M)}</b> 相當接近 0，屬${isStrong ? '微身強' : '微身弱'}。一般而言，|M| 愈近 0，大運只要 <b>${Math.max(15, reqL50)} 分</b>左右就能把 R 值推升至 0.5 以上：若原局五行流通無阻則較不怕逆運，若流通不佳則一生較易隨大運<b>大起大落</b>。`;
+      } else {
+        levelBadge = '標準正格 (30<|M|≤120)｜格局平穩';
+        mReading = `命局總分 <b>${fmtScore(M)}</b> 落在 30–120 之間，屬標準正格${isStrong ? '身強' : '身弱'}，強弱分明又不致過度偏枯。未來大運／歲運合計只要達到約 <b>${reqL50} 分</b>（方向與喜神一致）即可達 R&gt;0.5 順遂之運，達 <b>${reqL60} 分</b>更可望迎來 R&gt;0.6 的明顯突破。`;
+      }
+
+      document.getElementById('natalLevelBadge').textContent = levelBadge;
+
+      // Block 2: YongShen logic + "Local Volcano" (局部活火山) check (上p.85-87)
+      const xiStr = res.xiEls.join('、');
+      const jiStr = res.jiEls.join('、');
+      let yongNotes = [];
+      yongNotes.push(`依本局強弱與印星分佈，初步定 <b>${xiStr}</b> 為用神（${res.xiNote}），忌 <b>${jiStr}</b>（${res.jiNote}）。`);
+
+      // Check local volcano: any transformed branch or branch with strong opposite/hostile energy
+      const strongHostileBranches = res.bStates.filter(bs => {
+        const isHostile = res.favorPositive ? (bs.totalScore < -45) : (bs.totalScore > 45);
+        return isHostile || (bs.transEl && res.jiEls.includes(bs.transEl));
+      });
+      if (strongHostileBranches.length > 0 && !isTrueFollow) {
+        const names = strongHostileBranches.map(b => `${POS_NAMES[b.idx]}支${b.branch}${b.transEl ? '(化'+b.transEl+')' : ''} ${fmtScore(b.totalScore)}`).join('、');
+        yongNotes.push(`<span class="text-amber-800 font-medium">局部活火山提醒：</span>${names} 局部忌氣頗重。總分只看全局正負，實務取用須提防「喜神生惡神」——若某個喜神五行會直接生旺此局部強忌，則該五行宜慎用。`);
+      } else {
+        yongNotes.push(`全局未見單柱極端失衡的局部化忌，基本可依「${isTrueFollow || isFakeFollow ? '順勢' : '扶抑'}」原則搭配調候與病藥細酌。`);
+      }
+      if (res.shaYinFlip) {
+        yongNotes.push(`<span class="text-emerald-800 font-medium">殺印相生轉正：</span>${res.shaYinFlip.target}本屬負能官殺，因印星有力護身轉為正能助力（${fmtScore(res.shaYinFlip.delta)}），批命時應以貴氣與保護力論之。`);
+      }
+
+      // Block 3: Strongest support / drain & structural highlights
+      const allParts = [
+        ...[0,1,3].map(i => ({ label: `${POS_NAMES[i]}干${res.sStates[i].stem}(${res.sStates[i].tg})`, score: res.sStates[i].totalScore })),
+        ...[0,1,2,3].map(i => ({ label: `${i===1?'月令':POS_NAMES[i]+'支'}${res.bStates[i].branch}`, score: res.bStates[i].totalScore }))
+      ];
+      const maxPos = [...allParts].sort((a,b) => b.score - a.score)[0];
+      const maxNeg = [...allParts].sort((a,b) => a.score - b.score)[0];
+      const dmEl = res.dmEl;
+      const guanEl = Object.keys(EL_CTRL).find(k => EL_CTRL[k] === dmEl);
+      const caiEl = EL_CTRL[dmEl];
+      const guanStatus = res.xiEls.includes(guanEl) ? '為喜用（利事業／女命利夫星）' : '為忌神（壓力較重／女命婚運宜防波折）';
+      const caiStatus = res.xiEls.includes(caiEl) ? '為喜用（利求財／男命利妻星）' : '為忌神（防為財所累或理財保守為宜）';
+
+      const structHtml = `
+        <div class="space-y-1.5">
+          <div>全盤最強生旺源：<b>${maxPos.label}</b>（<span class="${scoreClass(maxPos.score)}">${fmtScore(maxPos.score)}</span>）；最大剋耗源：<b>${maxNeg.label}</b>（<span class="${scoreClass(maxNeg.score)}">${fmtScore(maxNeg.score)}</span>）。</div>
+          <div><b>十神喜忌速覽：</b>官殺（${guanEl}）${guanStatus}；財星（${caiEl}）${caiStatus}。</div>
+          <div class="text-[11px] text-slate-500 pt-1 border-t border-slate-100">論命提醒：量化分數長於定強弱與整體順逆，具體應在健康、婚姻或財富哪一宮位，宜配合傳統十神六親或紫微斗數互參。</div>
+        </div>
+      `;
+
+      document.getElementById('natalReadingPanel').innerHTML = `
+        <div class="rounded-lg bg-slate-50 border border-slate-200/80 p-3 space-y-1.5">
+          <div class="font-bold text-slate-900 flex items-center justify-between">
+            <span>① 總分 M 與先天層次</span>
+            <span class="text-[11px] font-semibold ${scoreClass(M)}">M = ${fmtScore(M)}</span>
+          </div>
+          <p class="text-slate-700">${mReading}</p>
+        </div>
+        <div class="rounded-lg bg-slate-50 border border-slate-200/80 p-3 space-y-1.5">
+          <div class="font-bold text-slate-900">② 用神取法與局部檢核</div>
+          <div class="text-slate-700 space-y-1.5">${yongNotes.map(n => `<p>${n}</p>`).join('')}</div>
+        </div>
+        <div class="rounded-lg bg-slate-50 border border-slate-200/80 p-3 space-y-1.5">
+          <div class="font-bold text-slate-900">③ 原局強弱支柱與六親提示</div>
+          <div class="text-slate-700">${structHtml}</div>
+        </div>
+      `;
+    }
+
+    function evalLuckStepWithExtras(st, chart, extraBranches = [], extraStems = []) {
+      if (st.type === 'combined') {
+        const sw = st.stemWeight;
+        const bw = st.branchWeight;
+        const sEval = sw > 0 ? evaluateDynamicStem(st.stemChar, sw, chart, extraBranches, extraStems) : { total: 0, clashCombNote: '', lines: [] };
+        const bEval = bw > 0 ? evaluateDynamicBranch(st.branchChar, bw, chart, extraStems, extraBranches) : { total: 0, clashCombNote: '', lines: [] };
+        const notes = [];
+        if (sw > 0 && sEval.clashCombNote) notes.push(`干:${sEval.clashCombNote}`);
+        if (bw > 0 && bEval.clashCombNote) notes.push(`支:${bEval.clashCombNote}`);
+        return {
+          total: sEval.total + bEval.total,
+          stemTotal: sEval.total,
+          branchTotal: bEval.total,
+          clashCombNote: notes.join('；'),
+          lines: [...(sEval.lines || []), ...(bEval.lines || [])]
+        };
+      }
+      return st.type === 'stem'
+        ? evaluateDynamicStem(st.char, 60, chart, extraBranches, extraStems)
+        : evaluateDynamicBranch(st.char, 60, chart, extraStems, extraBranches);
+    }
+
+    function generateLuckSteps(chart) {
+      const mS = STEMS.indexOf(chart.pillars[1].stem);
+      const mB = BRANCHES.indexOf(chart.pillars[1].branch);
+      const steps = [];
+      const combine = Boolean(state.luckCombineMode);
+      const sw = Math.max(0, Math.min(60, Number(state.luckStemWeight ?? 30)));
+      const bw = 60 - sw;
+
+      for (let k = 1; k <= 8; k++) {
+        const sIdx = ((mS + k * state.luckDir) % 10 + 10) % 10;
+        const bIdx = ((mB + k * state.luckDir) % 12 + 12) % 12;
+        const yrStart = state.startLuckYear + (k - 1) * 10;
+        const sChar = STEMS[sIdx], bChar = BRANCHES[bIdx];
+        if (combine) {
+          const stTmp = { type: 'combined', stemChar: sChar, branchChar: bChar, stemWeight: sw, branchWeight: bw };
+          const cEval = evalLuckStepWithExtras(stTmp, chart);
+          steps.push({
+            idx: k - 1, type: 'combined', char: sChar + bChar,
+            stemChar: sChar, branchChar: bChar, stemWeight: sw, branchWeight: bw,
+            pillar: sChar + bChar,
+            years: `${yrStart}–${yrStart + 9}`, evalRes: cEval,
+            R: calcRValue(chart.finalTotal, cEval.total),
+            fav: isLuckFavorable(chart, cEval.total)
+          });
+        } else {
+          const sEval = evaluateDynamicStem(sChar, 60, chart);
+          const bEval = evaluateDynamicBranch(bChar, 60, chart);
+          steps.push({
+            idx: (k - 1) * 2, type: 'stem', char: sChar, pillar: sChar + bChar,
+            years: `${yrStart}–${yrStart + 4}`, evalRes: sEval,
+            R: calcRValue(chart.finalTotal, sEval.total),
+            fav: isLuckFavorable(chart, sEval.total)
+          });
+          steps.push({
+            idx: (k - 1) * 2 + 1, type: 'branch', char: bChar, pillar: sChar + bChar,
+            years: `${yrStart + 5}–${yrStart + 9}`, evalRes: bEval,
+            R: calcRValue(chart.finalTotal, bEval.total),
+            fav: isLuckFavorable(chart, bEval.total)
+          });
+        }
+      }
+      return steps;
+    }
+
+    function renderLuckPanel(chart) {
+      const steps = generateLuckSteps(chart);
+      if (state.selectedLuckIdx >= steps.length) state.selectedLuckIdx = Math.max(0, steps.length - 1);
+      const wBar = document.getElementById('luckWeightBar');
+      const wBadge = document.getElementById('luckWeightBadge');
+      const sw = Number(state.luckStemWeight ?? 30);
+      if (wBar) wBar.classList.toggle('hidden', !state.luckCombineMode);
+      if (wBadge) wBadge.textContent = `天干 ${sw} 分 ｜ 地支 ${60 - sw} 分`;
+
+      const strip = document.getElementById('luckStrip');
+      strip.innerHTML = steps.map(st => {
+        const isSel = st.idx === state.selectedLuckIdx;
+        const favBg = st.fav > 0 ? 'border-emerald-300 bg-emerald-50/60' : (st.fav < 0 ? 'border-rose-300 bg-rose-50/60' : 'border-slate-200 bg-slate-50');
+        const favTxt = st.fav > 0 ? 'text-emerald-800' : (st.fav < 0 ? 'text-rose-800' : 'text-slate-600');
+        const typeLbl = st.type === 'combined' ? `${st.stemWeight}/${st.branchWeight}` : (st.type === 'stem' ? '干' : '支');
+        return `
+          <button type="button" data-luck-idx="${st.idx}" class="luck-card text-left rounded-lg border p-2 transition hover:shadow-sm ${favBg} ${isSel ? 'ring-2 ring-slate-900' : ''}">
+            <div class="flex items-center justify-between text-[10px] text-slate-500">
+              <span>${st.years}</span>
+              <span>${typeLbl}</span>
+            </div>
+            <div class="flex items-baseline justify-between mt-1">
+              <span class="font-serif-tc text-lg font-bold text-slate-900">${st.char}</span>
+              <span class="text-xs font-bold ${favTxt}">R ${st.fav >= 0 ? '+' : '-'}${Math.abs(st.R).toFixed(2)}</span>
+            </div>
+            <div class="text-[10px] text-slate-500 truncate mt-0.5">分 ${fmtScore(st.evalRes.total)}</div>
+          </button>
+        `;
+      }).join('');
+
+      strip.querySelectorAll('.luck-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.luckIdx);
+          state.selectedLuckIdx = i;
+          const chosen = steps[i];
+          state.simLuckStem = chosen.pillar[0];
+          state.simLuckBranch = chosen.pillar[1];
+          state.simLuckType = chosen.type === 'combined' ? (chosen.branchWeight >= chosen.stemWeight ? 'branch' : 'stem') : chosen.type;
+          state.simLuckChar = chosen.type === 'combined' ? (chosen.branchWeight >= chosen.stemWeight ? chosen.branchChar : chosen.stemChar) : chosen.char;
+          state.selectedDrillYear = Number(chosen.years.split("–")[0]);
+          state.drillDepth = 2;
+          syncSimCharSelect();
+          renderLuckPanel(state.chartObj);
+          scrollToDrillLayer('layerAnnualBox');
+        });
+      });
+
+      // Chart.js R-value chart (signed by favorability: +R for 吉, -R for 惡)
+      const labels = steps.map(s => `${s.char} (${s.years.slice(2,4)})`);
+      const dataVals = steps.map(s => Number(((s.fav >= 0 ? 1 : -1) * Math.abs(s.R)).toFixed(2)));
+      const bgColors = steps.map(s => s.fav > 0 ? 'rgba(4, 120, 87, 0.78)' : (s.fav < 0 ? 'rgba(185, 28, 28, 0.78)' : 'rgba(100, 116, 139, 0.5)'));
+
+      const ctx = document.getElementById('luckRChart').getContext('2d');
+      if (state.luckChartInstance) state.luckChartInstance.destroy();
+      state.luckChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: '吉凶衝擊強度 (正=吉運, 負=惡運)',
+            data: dataVals,
+            backgroundColor: bgColors,
+            borderColor: steps.map(s => s.idx === state.selectedLuckIdx ? '#0f172a' : 'transparent'),
+            borderWidth: steps.map(s => s.idx === state.selectedLuckIdx ? 2 : 0),
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_evt, elems) => {
+            if (elems && elems.length > 0) {
+              const i = elems[0].index;
+              state.selectedLuckIdx = i;
+              const chosen = steps[i];
+              state.simLuckStem = chosen.pillar[0];
+              state.simLuckBranch = chosen.pillar[1];
+              state.simLuckType = chosen.type === 'combined' ? (chosen.branchWeight >= chosen.stemWeight ? 'branch' : 'stem') : chosen.type;
+              state.simLuckChar = chosen.type === 'combined' ? (chosen.branchWeight >= chosen.stemWeight ? chosen.branchChar : chosen.stemChar) : chosen.char;
+              state.selectedDrillYear = Number(chosen.years.split("–")[0]);
+              state.drillDepth = 2;
+              syncSimCharSelect();
+              renderLuckPanel(state.chartObj);
+              scrollToDrillLayer('layerAnnualBox');
+            }
+          },
+          scales: {
+            y: {
+              min: -1, max: 1,
+              grid: { color: 'rgba(148, 163, 184, 0.2)' },
+              ticks: { callback: v => (v > 0 ? '+' : '') + v.toFixed(1) }
+            },
+            x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (c) => {
+                  const st = steps[c.dataIndex];
+                  return `${st.char}運 (${st.years})：得分 ${fmtScore(st.evalRes.total)}，|R|=${Math.abs(st.R).toFixed(2)} (${st.fav > 0 ? '吉運' : '惡運'})`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      renderLuckArcSummary(chart, steps);
+      renderDrillDownRadar(chart, steps);
+      renderSimulator(chart);
+    }
+
+
+    // =========================================================================
+    // 四層級預警雷達：大運 → 流年 → 流月 → 流日 計算與視覺化模組
+    // =========================================================================
+    const YEAR_MONTH_DEFS = [
+      { mIdx: 0,  bIdx: 2,  jieName: '立春', lon: 315, approxM: 2,  approxD: 4,  yearOff: 0 },
+      { mIdx: 1,  bIdx: 3,  jieName: '驚蟄', lon: 345, approxM: 3,  approxD: 6,  yearOff: 0 },
+      { mIdx: 2,  bIdx: 4,  jieName: '清明', lon: 15,  approxM: 4,  approxD: 5,  yearOff: 0 },
+      { mIdx: 3,  bIdx: 5,  jieName: '立夏', lon: 45,  approxM: 5,  approxD: 6,  yearOff: 0 },
+      { mIdx: 4,  bIdx: 6,  jieName: '芒種', lon: 75,  approxM: 6,  approxD: 6,  yearOff: 0 },
+      { mIdx: 5,  bIdx: 7,  jieName: '小暑', lon: 105, approxM: 7,  approxD: 7,  yearOff: 0 },
+      { mIdx: 6,  bIdx: 8,  jieName: '立秋', lon: 135, approxM: 8,  approxD: 8,  yearOff: 0 },
+      { mIdx: 7,  bIdx: 9,  jieName: '白露', lon: 165, approxM: 9,  approxD: 8,  yearOff: 0 },
+      { mIdx: 8,  bIdx: 10, jieName: '寒露', lon: 195, approxM: 10, approxD: 8,  yearOff: 0 },
+      { mIdx: 9,  bIdx: 11, jieName: '立冬', lon: 225, approxM: 11, approxD: 7,  yearOff: 0 },
+      { mIdx: 10, bIdx: 0,  jieName: '大雪', lon: 255, approxM: 12, approxD: 7,  yearOff: 0 },
+      { mIdx: 11, bIdx: 1,  jieName: '小寒', lon: 285, approxM: 1,  approxD: 6,  yearOff: 1 }
+    ];
+
+    function fmtShortDate(utcMs) {
+      const d = new Date(utcMs + 8 * 3600000);
+      return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+    }
+
+    function getDayGanZhiFromUtcNoon(utcNoonMs) {
+      const refUtc = Date.UTC(2000, 0, 1, 12, 0, 0);
+      const diffDays = Math.round((utcNoonMs - refUtc) / 86400000);
+      const sIdx = ((4 + diffDays) % 10 + 10) % 10;
+      const bIdx = ((6 + diffDays) % 12 + 12) % 12;
+      return { stem: STEMS[sIdx], branch: BRANCHES[bIdx], text: STEMS[sIdx] + BRANCHES[bIdx] };
+    }
+
+    function evalAnnualYear(chart, steps, yr) {
+      const st = steps.find(x => {
+        const [a, b] = x.years.split('–').map(Number);
+        return yr >= a && yr <= b;
+      }) || steps[steps.length - 1];
+      const yS = STEMS[((yr - 4) % 10 + 10) % 10];
+      const yB = BRANCHES[((yr - 4) % 12 + 12) % 12];
+      const luckRes = evalLuckStepWithExtras(st, chart, [{ branch: yB, name: '歲支' }], [{ stem: yS, rem: 1.0, name: '歲干' }]);
+      const lStemEx = st.type === 'stem'
+        ? [{ stem: st.char, rem: 1.0, name: '大運' }]
+        : (st.type === 'combined' && st.stemWeight > 0 ? [{ stem: st.stemChar, rem: 1.0, name: '大運干' }] : []);
+      const lBrEx = st.type === 'branch'
+        ? [{ branch: st.char, name: '大運' }]
+        : (st.type === 'combined' && st.branchWeight > 0 ? [{ branch: st.branchChar, name: '大運支' }] : []);
+      const ysRes = evaluateDynamicStem(yS, 20, chart, [{ branch: yB, name: '歲支' }, ...lBrEx], lStemEx);
+      const ybRes = evaluateDynamicBranch(yB, 20, chart, [{ stem: yS, rem: 1.0, name: '歲干' }, ...lStemEx], lBrEx);
+      const yTot = ysRes.total + ybRes.total;
+      const totL = luckRes.total + yTot;
+      const R = calcRValue(chart.finalTotal, totL);
+      const fav = isLuckFavorable(chart, totL);
+      const flags = [];
+      const luckStemCheck = st.type === 'stem' ? st.char : (st.type === 'combined' && st.stemWeight > 0 ? st.stemChar : '');
+      if (luckStemCheck && STEM_CLASH.has(luckStemCheck + chart.dmStem)) flags.push('干運沖日元');
+      if (yS === chart.dmStem && yB === chart.pillars[2].branch) flags.push('日柱伏吟');
+      if (STEM_CLASH.has(yS + chart.dmStem) && SIX_CLASH[yB + chart.pillars[2].branch]) flags.push('天沖地沖');
+      if (luckRes.clashCombNote) flags.push('運:' + luckRes.clashCombNote);
+      if (ysRes.clashCombNote) flags.push('歲干:' + ysRes.clashCombNote);
+      if (ybRes.clashCombNote) flags.push('歲支:' + ybRes.clashCombNote);
+      const isReversal = (st.fav > 0 && fav < 0);
+      if (isReversal) flags.push('吉運逢凶年反轉');
+      return {
+        yr, yS, yB, gz: yS + yB, step: st,
+        luckL: luckRes.total, yearL: yTot, totalL: totL,
+        R, absR: Math.abs(R), fav, signedR: (fav >= 0 ? 1 : -1) * Math.abs(R),
+        flags, isReversal
+      };
+    }
+
+    function evalMonthsOfYear(chart, annualObj) {
+      const yr = annualObj.yr;
+      const yStemIdx = ((yr - 4) % 10 + 10) % 10;
+      const st = annualObj.step;
+      const baseStems = [
+        { stem: annualObj.yS, rem: 1.0, name: '歲干' },
+        ...(st.type === 'stem' ? [{ stem: st.char, rem: 1.0, name: '大運' }] : (st.type === 'combined' && st.stemWeight > 0 ? [{ stem: st.stemChar, rem: 1.0, name: '大運干' }] : []))
+      ];
+      const baseBranches = [
+        { branch: annualObj.yB, name: '歲支' },
+        ...(st.type === 'branch' ? [{ branch: st.char, name: '大運' }] : (st.type === 'combined' && st.branchWeight > 0 ? [{ branch: st.branchChar, name: '大運支' }] : []))
+      ];
+
+      const boundaries = YEAR_MONTH_DEFS.map(def => findSolarTermUtc(yr + def.yearOff, def.lon, def.approxM, def.approxD));
+      const nextLiChun = findSolarTermUtc(yr + 1, 315, 2, 4);
+
+      return YEAR_MONTH_DEFS.map((def, idx) => {
+        const mStemIdx = ((yStemIdx % 5) * 2 + 2 + idx) % 10;
+        const mS = STEMS[mStemIdx];
+        const mB = BRANCHES[def.bIdx];
+        const msRes = evaluateDynamicStem(mS, 10, chart, [{ branch: mB, name: '月支' }, ...baseBranches], baseStems);
+        const mbRes = evaluateDynamicBranch(mB, 10, chart, [{ stem: mS, rem: 1.0, name: '月干' }, ...baseStems], baseBranches);
+        const mL = msRes.total + mbRes.total;
+        const combL = annualObj.totalL + mL;
+        const combR = calcRValue(chart.finalTotal, combL);
+        const combFav = isLuckFavorable(chart, combL);
+        const mFav = isLuckFavorable(chart, mL);
+        const flags = [];
+        if (mS === chart.dmStem && mB === chart.pillars[2].branch) flags.push('月柱伏吟日柱');
+        if (STEM_CLASH.has(mS + chart.dmStem) && SIX_CLASH[mB + chart.pillars[2].branch]) flags.push('月柱天沖地沖');
+        if (msRes.clashCombNote) flags.push('月干:' + msRes.clashCombNote);
+        if (mbRes.clashCombNote) flags.push('月支:' + mbRes.clashCombNote);
+        const startUtc = boundaries[idx];
+        const endUtc = idx < 11 ? boundaries[idx + 1] : nextLiChun;
+        return {
+          idx, mS, mB, gz: mS + mB, jieName: def.jieName,
+          startUtc, endUtc,
+          rangeStr: `${fmtShortDate(startUtc)}–${fmtShortDate(endUtc - 86400000)}`,
+          mL, mFav, signedML: (mFav >= 0 ? 1 : -1) * Math.abs(mL),
+          combL, combR, combAbsR: Math.abs(combR), combFav,
+          signedCombR: (combFav >= 0 ? 1 : -1) * Math.abs(combR),
+          flags
+        };
+      });
+    }
+
+    function evalDaysOfMonth(chart, annualObj, monthObj) {
+      const st = annualObj.step;
+      const baseStems = [
+        { stem: annualObj.yS, rem: 1.0, name: '歲干' },
+        { stem: monthObj.mS, rem: 1.0, name: '月干' },
+        ...(st.type === 'stem' ? [{ stem: st.char, rem: 1.0, name: '大運' }] : (st.type === 'combined' && st.stemWeight > 0 ? [{ stem: st.stemChar, rem: 1.0, name: '大運干' }] : []))
+      ];
+      const baseBranches = [
+        { branch: annualObj.yB, name: '歲支' },
+        { branch: monthObj.mB, name: '月支' },
+        ...(st.type === 'branch' ? [{ branch: st.char, name: '大運' }] : (st.type === 'combined' && st.branchWeight > 0 ? [{ branch: st.branchChar, name: '大運支' }] : []))
+      ];
+
+      const startLocal = new Date(monthObj.startUtc + 8 * 3600000);
+      const endLocal = new Date(monthObj.endUtc + 8 * 3600000);
+      let curNoon = Date.UTC(startLocal.getUTCFullYear(), startLocal.getUTCMonth(), startLocal.getUTCDate(), 12, 0, 0);
+      const endNoon = Date.UTC(endLocal.getUTCFullYear(), endLocal.getUTCMonth(), endLocal.getUTCDate(), 12, 0, 0);
+
+      const days = [];
+      let guard = 0;
+      while (curNoon < endNoon && guard < 33) {
+        guard++;
+        const dObj = new Date(curNoon);
+        const dateStr = `${dObj.getUTCMonth() + 1}/${dObj.getUTCDate()}`;
+        const gzObj = getDayGanZhiFromUtcNoon(curNoon);
+        const dsRes = evaluateDynamicStem(gzObj.stem, 5, chart, [{ branch: gzObj.branch, name: '日支' }, ...baseBranches], baseStems);
+        const dbRes = evaluateDynamicBranch(gzObj.branch, 5, chart, [{ stem: gzObj.stem, rem: 1.0, name: '日干' }, ...baseStems], baseBranches);
+        const dL = dsRes.total + dbRes.total;
+        const dFav = isLuckFavorable(chart, dL);
+        const combL = monthObj.combL + dL;
+        const combR = calcRValue(chart.finalTotal, combL);
+        const combFav = isLuckFavorable(chart, combL);
+        const flags = [];
+        const isFuYin = (gzObj.stem === chart.dmStem && gzObj.branch === chart.pillars[2].branch);
+        const isTianChong = (STEM_CLASH.has(gzObj.stem + chart.dmStem) && SIX_CLASH[gzObj.branch + chart.pillars[2].branch]);
+        const isClashDm = STEM_CLASH.has(gzObj.stem + chart.dmStem);
+        if (isFuYin) flags.push('日柱伏吟');
+        if (isTianChong) flags.push('天沖地沖');
+        else if (isClashDm) flags.push('干沖日元');
+        if (dsRes.clashCombNote) flags.push('干:' + dsRes.clashCombNote);
+        if (dbRes.clashCombNote) flags.push('支:' + dbRes.clashCombNote);
+
+        days.push({
+          dateStr, stem: gzObj.stem, branch: gzObj.branch, gz: gzObj.text,
+          dL, dFav, signedDL: (dFav >= 0 ? 1 : -1) * Math.abs(dL),
+          combL, combR, combAbsR: Math.abs(combR), combFav,
+          isFuYin, isTianChong, isClashDm, flags
+        });
+        curNoon += 86400000;
+      }
+      return days;
+    }
+
+    function scrollToDrillLayer(elId) {
+      requestAnimationFrame(() => {
+        const el = document.getElementById(elId);
+        if (el && !el.classList.contains('hidden')) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    }
+
+    function renderDrillDownRadar(chart, steps) {
+      if (!chart || !steps || steps.length === 0) return;
+      if (!state.drillDepth) state.drillDepth = 1;
+
+      const depth = state.drillDepth;
+      const stemStep = state.luckCombineMode
+        ? (steps[state.selectedLuckIdx || 0] || steps[0])
+        : (steps[Math.floor((state.selectedLuckIdx || 0) / 2) * 2] || steps[0]);
+      const pStartYr = Number(stemStep.years.split('–')[0]);
+      const pEndYr = pStartYr + 9;
+
+      if (!state.selectedDrillYear || state.selectedDrillYear < pStartYr || state.selectedDrillYear > pEndYr) {
+        const curYr = new Date().getFullYear();
+        state.selectedDrillYear = (curYr >= pStartYr && curYr <= pEndYr) ? curYr : pStartYr;
+      }
+      if (state.selectedDrillMonthIdx == null || state.selectedDrillMonthIdx < 0 || state.selectedDrillMonthIdx > 11) {
+        state.selectedDrillMonthIdx = 0;
+      }
+
+      const annualBox = document.getElementById('layerAnnualBox');
+      const monthlyBox = document.getElementById('layerMonthlyBox');
+      const dailyBox = document.getElementById('layerDailyBox');
+      const emptyHint = document.getElementById('drillHintEmpty');
+      const btnOpenAnn = document.getElementById('btnDrillOpenAnnual');
+      const btnCollapseAll = document.getElementById('btnDrillCollapseAll');
+
+      if (emptyHint) emptyHint.classList.toggle('hidden', depth >= 2);
+      if (annualBox) annualBox.classList.toggle('hidden', depth < 2);
+      if (monthlyBox) monthlyBox.classList.toggle('hidden', depth < 3);
+      if (dailyBox) dailyBox.classList.toggle('hidden', depth < 4);
+      if (btnOpenAnn) btnOpenAnn.classList.toggle('hidden', depth >= 2);
+      if (btnCollapseAll) btnCollapseAll.classList.toggle('hidden', depth < 2);
+
+      if (btnOpenAnn && !btnOpenAnn.dataset.bound) {
+        btnOpenAnn.dataset.bound = '1';
+        btnOpenAnn.addEventListener('click', () => {
+          state.drillDepth = 2;
+          renderDrillDownRadar(state.chartObj, generateLuckSteps(state.chartObj));
+          scrollToDrillLayer('layerAnnualBox');
+        });
+      }
+      if (btnCollapseAll && !btnCollapseAll.dataset.bound) {
+        btnCollapseAll.dataset.bound = '1';
+        btnCollapseAll.addEventListener('click', () => {
+          state.drillDepth = 1;
+          renderDrillDownRadar(state.chartObj, generateLuckSteps(state.chartObj));
+        });
+      }
+      document.querySelectorAll('.drill-collapse-btn').forEach(btn => {
+        if (!btn.dataset.bound) {
+          btn.dataset.bound = '1';
+          btn.addEventListener('click', () => {
+            state.drillDepth = Number(btn.dataset.collapseTo) || 1;
+            renderDrillDownRadar(state.chartObj, generateLuckSteps(state.chartObj));
+          });
+        }
+      });
+
+      const annualList = [];
+      for (let yr = pStartYr; yr <= pEndYr; yr++) {
+        annualList.push(evalAnnualYear(chart, steps, yr));
+      }
+      const activeAnnual = annualList.find(a => a.yr === state.selectedDrillYear) || annualList[0];
+      const monthList = depth >= 3 ? evalMonthsOfYear(chart, activeAnnual) : [];
+      const activeMonth = monthList[state.selectedDrillMonthIdx] || monthList[0];
+      const dayList = (depth >= 4 && activeMonth) ? evalDaysOfMonth(chart, activeAnnual, activeMonth) : [];
+
+      const bc = document.getElementById('drillBreadcrumb');
+      if (bc) {
+        let html = `<button type="button" data-bc-depth="1" class="bc-jump px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-amber-200 transition">第1層｜大運 ${stemStep.pillar} (${pStartYr}–${pEndYr})</button>`;
+        if (depth >= 2) {
+          html += `<span class="text-slate-400">›</span><button type="button" data-bc-depth="2" class="bc-jump px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-white transition">第2層｜${activeAnnual.yr} ${activeAnnual.gz}年</button>`;
+        }
+        if (depth >= 3 && activeMonth) {
+          html += `<span class="text-slate-400">›</span><button type="button" data-bc-depth="3" class="bc-jump px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-indigo-200 transition">第3層｜${activeMonth.gz}月 (${activeMonth.rangeStr})</button>`;
+        }
+        if (depth >= 4 && activeMonth) {
+          html += `<span class="text-slate-400">›</span><span class="px-2 py-0.5 rounded bg-teal-500/30 text-teal-100">第4層｜逐日避沖雷達</span>`;
+        }
+        bc.innerHTML = html;
+        bc.querySelectorAll('.bc-jump').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const targetD = Number(btn.dataset.bcDepth);
+            state.drillDepth = targetD;
+            renderDrillDownRadar(state.chartObj, steps);
+          });
+        });
+      }
+
+      if (depth < 2) {
+        if (state.annualChartInstance) { state.annualChartInstance.destroy(); state.annualChartInstance = null; }
+        if (state.monthlyChartInstance) { state.monthlyChartInstance.destroy(); state.monthlyChartInstance = null; }
+        if (state.dailyChartInstance) { state.dailyChartInstance.destroy(); state.dailyChartInstance = null; }
+        return;
+      }
+
+      // Layer 2: Annual Chart & Alerts
+      const annTitle = document.getElementById('annualChartTitle');
+      if (annTitle) annTitle.textContent = `【${stemStep.pillar}大運 ${pStartYr}–${pEndYr}】十年流年 R 值棒形圖`;
+
+      const annPills = document.getElementById('annualYearPills');
+      if (annPills) {
+        annPills.innerHTML = annualList.map(a => {
+          const isSel = depth >= 3 && a.yr === activeAnnual.yr;
+          const isWarn = (a.fav < 0 && a.absR >= 0.45) || a.flags.includes('天沖地沖') || a.flags.includes('日柱伏吟') || a.isReversal;
+          const tone = isSel
+            ? 'bg-slate-900 text-white border-slate-900'
+            : (isWarn ? 'bg-rose-50 text-rose-800 border-rose-300 hover:bg-rose-100' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100');
+          return `<button type="button" data-drill-yr="${a.yr}" class="drill-yr-btn px-2 py-0.5 rounded border font-medium transition ${tone}">${isWarn ? '⚠️' : ''}${a.yr} ${a.gz}</button>`;
+        }).join('');
+        annPills.querySelectorAll('.drill-yr-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const yr = Number(btn.dataset.drillYr);
+            state.selectedDrillYear = yr;
+            state.drillDepth = 3;
+            const chosen = annualList.find(x => x.yr === yr);
+            if (chosen) syncSimulatorToAnnual(chosen.step, yr);
+            renderDrillDownRadar(state.chartObj, steps);
+            scrollToDrillLayer('layerMonthlyBox');
+          });
+        });
+      }
+
+      const annCtx = document.getElementById('annualRChart')?.getContext('2d');
+      if (annCtx) {
+        if (state.annualChartInstance) state.annualChartInstance.destroy();
+        state.annualChartInstance = new Chart(annCtx, {
+          type: 'bar',
+          data: {
+            labels: annualList.map(a => `${a.yr} ${a.gz}`),
+            datasets: [{
+              label: '流年 R 值 (正=吉 / 負=惡)',
+              data: annualList.map(a => Number(a.signedR.toFixed(2))),
+              backgroundColor: annualList.map(a => {
+                if (depth >= 3 && a.yr === activeAnnual.yr) return a.fav >= 0 ? 'rgba(5, 150, 105, 1)' : 'rgba(190, 18, 60, 1)';
+                if (a.fav > 0) return a.absR >= 0.5 ? 'rgba(4, 120, 87, 0.85)' : 'rgba(16, 185, 129, 0.55)';
+                if (a.fav < 0) return a.absR >= 0.5 ? 'rgba(185, 28, 28, 0.88)' : 'rgba(244, 63, 94, 0.55)';
+                return 'rgba(148, 163, 184, 0.5)';
+              }),
+              borderColor: annualList.map(a => (depth >= 3 && a.yr === activeAnnual.yr) ? '#0f172a' : 'transparent'),
+              borderWidth: annualList.map(a => (depth >= 3 && a.yr === activeAnnual.yr) ? 2 : 0),
+              borderRadius: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (_evt, elems) => {
+              if (elems && elems.length > 0) {
+                const chosen = annualList[elems[0].index];
+                state.selectedDrillYear = chosen.yr;
+                state.drillDepth = 3;
+                syncSimulatorToAnnual(chosen.step, chosen.yr);
+                renderDrillDownRadar(state.chartObj, steps);
+                scrollToDrillLayer('layerMonthlyBox');
+              }
+            },
+            scales: {
+              y: { min: -1, max: 1, grid: { color: 'rgba(148,163,184,0.2)' }, ticks: { callback: v => (v > 0 ? '+' : '') + v.toFixed(1) } },
+              x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (c) => {
+                    const a = annualList[c.dataIndex];
+                    return `${a.yr} ${a.gz}年：總L=${fmtScore(a.totalL)} (運${fmtScore(a.luckL)}＋歲${fmtScore(a.yearL)})，|R|=${a.absR.toFixed(2)} ${a.fav>0?'吉':'惡'}`;
+                  },
+                  afterLabel: (c) => {
+                    const a = annualList[c.dataIndex];
+                    return a.flags.length ? '提示：' + a.flags.join('；') : '點擊展開該年 12 流月';
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      const warnYears = annualList.filter(a => (a.fav < 0 && a.absR >= 0.4) || a.flags.includes('天沖地沖') || a.flags.includes('日柱伏吟') || a.isReversal)
+        .sort((a,b) => (a.signedR - b.signedR));
+      const goodYears = annualList.filter(a => a.fav > 0 && a.absR >= 0.25).sort((a,b) => b.absR - a.absR);
+
+      const annAlert = document.getElementById('annualAlertBox');
+      if (annAlert) {
+        annAlert.innerHTML = `
+          <div class="rounded-lg bg-rose-50 border border-rose-200 p-2.5">
+            <div class="font-bold text-rose-900 mb-1">⚠️ 此大運重點注意年份</div>
+            ${warnYears.length === 0 ? '<div class="text-rose-700/80">此十年未見重度惡年或天沖地沖，整體風險可控。</div>' :
+              warnYears.slice(0, 4).map(a => `<div class="text-rose-900">• <b>${a.yr} ${a.gz}年</b>（|R|=${a.absR.toFixed(2)} ${a.fav<0?'惡':'注意'}）：${a.flags.slice(0,2).join('、') || '忌神偏重，宜守成'}</div>`).join('')}
+          </div>
+          <div class="rounded-lg bg-emerald-50 border border-emerald-200 p-2.5">
+            <div class="font-bold text-emerald-900 mb-1">🌟 此大運重點把握年份</div>
+            ${goodYears.length === 0 ? '<div class="text-emerald-700/80">此十年吉運推力較溫和，宜以穩健累積為主。</div>' :
+              goodYears.slice(0, 4).map(a => `<div class="text-emerald-900">• <b>${a.yr} ${a.gz}年</b>（|R|=${a.absR.toFixed(2)} 吉，L=${fmtScore(a.totalL)}）：${a.absR>=0.6?'顯著突破年':(a.absR>=0.5?'中上順遂年':'平穩向好年')}</div>`).join('')}
+          </div>
+        `;
+      }
+
+      if (depth < 3) {
+        if (state.monthlyChartInstance) { state.monthlyChartInstance.destroy(); state.monthlyChartInstance = null; }
+        if (state.dailyChartInstance) { state.dailyChartInstance.destroy(); state.dailyChartInstance = null; }
+        return;
+      }
+
+      // Layer 3: Monthly Chart & Alerts
+      const mTitle = document.getElementById('monthlyChartTitle');
+      if (mTitle) mTitle.textContent = `【${activeAnnual.yr} ${activeAnnual.gz}年】十二節氣流月 R 值棒形圖`;
+
+      const mPills = document.getElementById('monthlyPills');
+      if (mPills) {
+        mPills.innerHTML = monthList.map(m => {
+          const isSel = depth >= 4 && m.idx === activeMonth.idx;
+          const isWarn = (m.mFav < 0 && Math.abs(m.mL) >= 12) || m.flags.includes('月柱天沖地沖') || m.flags.includes('月柱伏吟日柱');
+          const tone = isSel
+            ? 'bg-indigo-900 text-white border-indigo-900'
+            : (isWarn ? 'bg-rose-50 text-rose-800 border-rose-300 hover:bg-rose-100' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100');
+          return `<button type="button" data-drill-m="${m.idx}" class="drill-m-btn px-2 py-0.5 rounded border font-medium transition ${tone}">${isWarn ? '⚠️' : ''}${m.gz}月</button>`;
+        }).join('');
+        mPills.querySelectorAll('.drill-m-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedDrillMonthIdx = Number(btn.dataset.drillM);
+            state.drillDepth = 4;
+            renderDrillDownRadar(state.chartObj, steps);
+            scrollToDrillLayer('layerDailyBox');
+          });
+        });
+      }
+
+      const mCtx = document.getElementById('monthlyRChart')?.getContext('2d');
+      if (mCtx) {
+        if (state.monthlyChartInstance) state.monthlyChartInstance.destroy();
+        state.monthlyChartInstance = new Chart(mCtx, {
+          type: 'bar',
+          data: {
+            labels: monthList.map(m => `${m.gz} (${m.rangeStr.split('–')[0]})`),
+            datasets: [{
+              label: '流月疊加 R 值 (正=吉 / 負=惡)',
+              data: monthList.map(m => Number(m.signedCombR.toFixed(2))),
+              backgroundColor: monthList.map(m => {
+                if (depth >= 4 && m.idx === activeMonth.idx) return m.combFav >= 0 ? 'rgba(5, 150, 105, 1)' : 'rgba(190, 18, 60, 1)';
+                if (m.combFav > 0) return m.mFav > 0 ? 'rgba(16, 185, 129, 0.8)' : 'rgba(110, 231, 183, 0.65)';
+                if (m.combFav < 0) return m.mFav < 0 ? 'rgba(225, 29, 72, 0.82)' : 'rgba(251, 113, 133, 0.55)';
+                return 'rgba(148, 163, 184, 0.5)';
+              }),
+              borderColor: monthList.map(m => (depth >= 4 && m.idx === activeMonth.idx) ? '#312e81' : 'transparent'),
+              borderWidth: monthList.map(m => (depth >= 4 && m.idx === activeMonth.idx) ? 2 : 0),
+              borderRadius: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (_evt, elems) => {
+              if (elems && elems.length > 0) {
+                state.selectedDrillMonthIdx = elems[0].index;
+                state.drillDepth = 4;
+                renderDrillDownRadar(state.chartObj, steps);
+                scrollToDrillLayer('layerDailyBox');
+              }
+            },
+            scales: {
+              y: { min: -1, max: 1, grid: { color: 'rgba(148,163,184,0.2)' }, ticks: { callback: v => (v > 0 ? '+' : '') + v.toFixed(1) } },
+              x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (c) => {
+                    const m = monthList[c.dataIndex];
+                    return `${m.gz}月 (${m.jieName} ${m.rangeStr})：流月淨分 ${fmtScore(m.mL)} (${m.mFav>0?'助吉':'助忌'})｜疊加 |R|=${m.combAbsR.toFixed(2)}`;
+                  },
+                  afterLabel: (c) => {
+                    const m = monthList[c.dataIndex];
+                    return m.flags.length ? '互動：' + m.flags.join('；') : '點擊展開該月流日雷達';
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      const worstMonths = [...monthList].sort((a,b) => a.signedML - b.signedML).filter(m => m.mFav < 0 || m.flags.includes('月柱天沖地沖')).slice(0, 3);
+      const bestMonths = [...monthList].sort((a,b) => b.signedML - a.signedML).filter(m => m.mFav > 0).slice(0, 3);
+      const mAlert = document.getElementById('monthlyAlertBox');
+      if (mAlert) {
+        mAlert.innerHTML = `
+          <div class="rounded-lg bg-rose-50 border border-rose-200 p-2.5">
+            <div class="font-bold text-rose-900 mb-1">⚠️ ${activeAnnual.yr} 年重點注意月份（月忌／重沖）</div>
+            ${worstMonths.length === 0 ? '<div class="text-rose-700/80">本年各月未見明顯忌氣峰值。</div>' :
+              worstMonths.map(m => `<div class="text-rose-900">• <b>${m.gz}月</b>（${m.rangeStr}，月分 ${fmtScore(m.mL)}，疊加 |R|=${m.combAbsR.toFixed(2)}）：${m.flags.slice(0,2).join('、') || '忌氣偏重，大事宜緩'}</div>`).join('')}
+          </div>
+          <div class="rounded-lg bg-emerald-50 border border-emerald-200 p-2.5">
+            <div class="font-bold text-emerald-900 mb-1">🌟 ${activeAnnual.yr} 年重點助力月份（月喜／推進）</div>
+            ${bestMonths.length === 0 ? '<div class="text-emerald-700/80">本年各月助力偏平緩。</div>' :
+              bestMonths.map(m => `<div class="text-emerald-900">• <b>${m.gz}月</b>（${m.rangeStr}，月分 ${fmtScore(m.mL)}，疊加 |R|=${m.combAbsR.toFixed(2)}）：${m.flags.slice(0,2).join('、') || '順勢推進佳期'}</div>`).join('')}
+          </div>
+        `;
+      }
+
+      if (depth < 4) {
+        if (state.dailyChartInstance) { state.dailyChartInstance.destroy(); state.dailyChartInstance = null; }
+        return;
+      }
+
+      // Layer 4: Daily Chart & Alerts
+      const dTitle = document.getElementById('dailyChartTitle');
+      if (dTitle) dTitle.textContent = `【${activeAnnual.yr}年 ${activeMonth.gz}月 (${activeMonth.rangeStr})】逐日淨衝擊與避沖棒形圖`;
+
+      const alertDays = dayList.filter(d => (d.dFav < 0 && Math.abs(d.dL) >= 7.5) || d.isTianChong || d.isFuYin)
+        .sort((a,b) => a.signedDL - b.signedDL);
+      const boostDays = dayList.filter(d => d.dFav > 0 && Math.abs(d.dL) >= 7.5)
+        .sort((a,b) => b.signedDL - a.signedDL);
+
+      const dBadge = document.getElementById('dailySummaryBadge');
+      if (dBadge) dBadge.textContent = `共 ${dayList.length} 日｜高警覺日 ${alertDays.length} 天｜高助力日 ${boostDays.length} 天`;
+
+      const dCtx = document.getElementById('dailyRChart')?.getContext('2d');
+      if (dCtx) {
+        if (state.dailyChartInstance) state.dailyChartInstance.destroy();
+        state.dailyChartInstance = new Chart(dCtx, {
+          type: 'bar',
+          data: {
+            labels: dayList.map(d => `${d.dateStr} ${d.gz}`),
+            datasets: [{
+              label: '流日淨分值 (正=助力日 / 負=警覺日)',
+              data: dayList.map(d => Number(d.signedDL.toFixed(1))),
+              backgroundColor: dayList.map(d => {
+                if (d.isTianChong || d.isFuYin) return 'rgba(159, 18, 57, 0.95)';
+                if (d.dFav > 0) return Math.abs(d.dL) >= 7.5 ? 'rgba(4, 120, 87, 0.88)' : 'rgba(52, 211, 153, 0.55)';
+                if (d.dFav < 0) return Math.abs(d.dL) >= 7.5 ? 'rgba(225, 29, 72, 0.85)' : 'rgba(251, 113, 133, 0.55)';
+                return 'rgba(148, 163, 184, 0.45)';
+              }),
+              borderRadius: 3
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { grid: { color: 'rgba(148,163,184,0.2)' }, ticks: { callback: v => (v > 0 ? '+' : '') + v } },
+              x: { grid: { display: false }, ticks: { font: { size: 9 }, maxRotation: 60, minRotation: 45 } }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (c) => {
+                    const d = dayList[c.dataIndex];
+                    return `${d.dateStr} ${d.gz}日：日淨分 ${fmtScore(d.dL)} (${d.dFav>0?'助力':'警覺'})｜疊加 |R|=${d.combAbsR.toFixed(2)}`;
+                  },
+                  afterLabel: (c) => {
+                    const d = dayList[c.dataIndex];
+                    return d.flags.length ? '事件：' + d.flags.join('；') : '平常日';
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      const dAlert = document.getElementById('dailyAlertBox');
+      if (dAlert) {
+        dAlert.innerHTML = `
+          <div class="rounded-lg bg-rose-50 border border-rose-200 p-2.5">
+            <div class="font-bold text-rose-900 mb-1">🚨 本月高警覺日（避開重沖／天沖地沖／日柱伏吟／重忌）</div>
+            ${alertDays.length === 0 ? '<div class="text-rose-700/80">本月無極端重沖或重忌日，按常規節奏即可。</div>' :
+              alertDays.slice(0, 6).map(d => `<div class="text-rose-900">• <b>${d.dateStr} ${d.gz}日</b>（日分 ${fmtScore(d.dL)}）：${d.flags.slice(0,2).join('、') || '忌氣峰值日，重要決策或出行宜謹慎'}</div>`).join('')}
+          </div>
+          <div class="rounded-lg bg-emerald-50 border border-emerald-200 p-2.5">
+            <div class="font-bold text-emerald-900 mb-1">✨ 本月高助力日（適合簽約、溝通、推進要事）</div>
+            ${boostDays.length === 0 ? '<div class="text-emerald-700/80">本月流日助力較平緩。</div>' :
+              boostDays.slice(0, 6).map(d => `<div class="text-emerald-900">• <b>${d.dateStr} ${d.gz}日</b>（日分 ${fmtScore(d.dL)}）：${d.flags.slice(0,2).join('、') || '喜神得力吉日'}</div>`).join('')}
+          </div>
+        `;
+      }
+    }
+
+    function syncSimulatorToAnnual(step, yr) {
+      if (!step) return;
+      if (step.pillar && step.pillar.length >= 2) {
+        state.simLuckStem = step.pillar[0];
+        state.simLuckBranch = step.pillar[1];
+      }
+      if (step.type === 'combined') {
+        state.simLuckType = step.branchWeight >= step.stemWeight ? 'branch' : 'stem';
+        state.simLuckChar = step.branchWeight >= step.stemWeight ? step.branchChar : step.stemChar;
+      } else {
+        state.simLuckType = step.type;
+        state.simLuckChar = step.char;
+      }
+      state.simYearStem = STEMS[((yr - 4) % 10 + 10) % 10];
+      state.simYearBranch = BRANCHES[((yr - 4) % 12 + 12) % 12];
+      const qy = document.getElementById('simQuickYear');
+      if (qy) qy.value = yr;
+      syncSimCharSelect();
+      renderSimulator(state.chartObj);
+    }
+
+    function renderLuckArcSummary(chart, steps) {
+      let maxGoodRun = 0, curGood = 0, bestGoodRange = '';
+      let maxBadRun = 0, curBad = 0, worstBadRange = '';
+      let goodRunStart = '', badRunStart = '';
+      let breakCount = 0, strongBadCount = 0;
+
+      steps.forEach(st => {
+        const aR = Math.abs(st.R);
+        if (st.fav > 0 && aR >= 0.18) {
+          if (curGood === 0) goodRunStart = st.years.split('–')[0];
+          curGood++;
+          if (curGood > maxGoodRun) { maxGoodRun = curGood; bestGoodRange = `${goodRunStart}–${st.years.split('–')[1]}`; }
+          curBad = 0;
+          if (aR >= 0.6) breakCount++;
+        } else if (st.fav < 0 && aR >= 0.18) {
+          if (curBad === 0) badRunStart = st.years.split('–')[0];
+          curBad++;
+          if (curBad > maxBadRun) { maxBadRun = curBad; worstBadRange = `${badRunStart}–${st.years.split('–')[1]}`; }
+          curGood = 0;
+          if (aR >= 0.5) strongBadCount++;
+        } else {
+          curGood = 0; curBad = 0;
+        }
+      });
+
+      const bestStep = [...steps].sort((a,b) => (b.fav * Math.abs(b.R)) - (a.fav * Math.abs(a.R)))[0];
+      const worstStep = [...steps].sort((a,b) => (a.fav * Math.abs(a.R)) - (b.fav * Math.abs(b.R)))[0];
+
+      const tags = [];
+      const stepYrs = state.luckCombineMode ? 10 : 5;
+      if (maxGoodRun >= 2) {
+        tags.push(`<span class="px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-900"><b>連行好運累進：</b>最長連續 <b>${maxGoodRun * stepYrs} 年</b>吉運（${bestGoodRange}），順勢累積效益大。</span>`);
+      }
+      if (maxBadRun >= 2) {
+        tags.push(`<span class="px-2.5 py-1 rounded-md bg-rose-50 border border-rose-200 text-rose-900"><b>連行厄運提醒：</b>最長連續 <b>${maxBadRun * stepYrs} 年</b>逆運（${worstBadRange}），宜重守成與養生。</span>`);
+      }
+      tags.push(`<span class="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-700"><b>高峰運：</b>${bestStep.char}運 (${bestStep.years}, |R|=${Math.abs(bestStep.R).toFixed(2)})｜<b>低谷運：</b>${worstStep.char}運 (${worstStep.years}, |R|=${Math.abs(worstStep.R).toFixed(2)})｜突破運 (|R|≥0.6) 共 <b>${breakCount}</b> 步</span>`);
+      document.getElementById('luckArcSummary').innerHTML = tags.join('');
+    }
+
+    function renderSimulator(chart) {
+      ensureSimCombinedSelects();
+      const incY = state.simIncludeYear;
+      const isComb = Boolean(state.luckCombineMode);
+      const sw = Math.max(0, Math.min(60, Number(state.luckStemWeight ?? 30)));
+      const bw = 60 - sw;
+
+      const lblEl = document.getElementById('simLuckLabel');
+      const singleRow = document.getElementById('simLuckSingleRow');
+      const combRow = document.getElementById('simLuckCombinedRow');
+      if (lblEl) {
+        lblEl.textContent = isComb ? `當值大運 (十年合參：干${sw} + 支${bw})` : '當值大運 (一字管五年，60分)';
+      }
+      if (singleRow) singleRow.classList.toggle('hidden', isComb);
+      if (combRow) combRow.classList.toggle('hidden', !isComb);
+
+      const extraStemsForLuck = incY ? [{ stem: state.simYearStem, rem: 1.0, name: '歲干' }] : [];
+      const extraBranchesForLuck = incY ? [{ branch: state.simYearBranch, name: '歲支' }] : [];
+
+      let luckRes = null;
+      let luckStemRes = null;
+      let luckBranchRes = null;
+      let luckTotal = 0;
+      let luckClashNote = '';
+      let luckDisplayName = state.simLuckChar;
+
+      if (isComb) {
+        luckDisplayName = `${state.simLuckStem}${state.simLuckBranch} ${sw}/${bw}`;
+        if (sw > 0) luckStemRes = evaluateDynamicStem(state.simLuckStem, sw, chart, extraBranchesForLuck, extraStemsForLuck);
+        if (bw > 0) luckBranchRes = evaluateDynamicBranch(state.simLuckBranch, bw, chart, extraStemsForLuck, extraBranchesForLuck);
+        luckTotal = (luckStemRes ? luckStemRes.total : 0) + (luckBranchRes ? luckBranchRes.total : 0);
+        const notesArr = [];
+        if (luckStemRes && luckStemRes.clashCombNote) notesArr.push(`干:${luckStemRes.clashCombNote}`);
+        if (luckBranchRes && luckBranchRes.clashCombNote) notesArr.push(`支:${luckBranchRes.clashCombNote}`);
+        luckClashNote = notesArr.join('；');
+      } else {
+        luckRes = state.simLuckType === 'stem'
+          ? evaluateDynamicStem(state.simLuckChar, 60, chart, extraBranchesForLuck, extraStemsForLuck)
+          : evaluateDynamicBranch(state.simLuckChar, 60, chart, extraStemsForLuck, extraBranchesForLuck);
+        luckTotal = luckRes.total;
+        luckClashNote = luckRes.clashCombNote || '';
+      }
+
+      let yearStemRes = null, yearBranchRes = null;
+      if (incY) {
+        const luckStemExtra = isComb
+          ? (sw > 0 ? [{ stem: state.simLuckStem, rem: 1.0, name: '大運干' }] : [])
+          : (state.simLuckType === 'stem' ? [{ stem: state.simLuckChar, rem: 1.0, name: '大運' }] : []);
+        const luckBranchExtra = isComb
+          ? (bw > 0 ? [{ branch: state.simLuckBranch, name: '大運支' }] : [])
+          : (state.simLuckType === 'branch' ? [{ branch: state.simLuckChar, name: '大運' }] : []);
+        yearStemRes = evaluateDynamicStem(state.simYearStem, 20, chart, [{ branch: state.simYearBranch, name: '歲支' }, ...luckBranchExtra], luckStemExtra);
+        yearBranchRes = evaluateDynamicBranch(state.simYearBranch, 20, chart, [{ stem: state.simYearStem, rem: 1.0, name: '歲干' }, ...luckStemExtra], luckBranchExtra);
+      }
+
+      const yearTotal = incY ? (yearStemRes.total + yearBranchRes.total) : 0;
+      const totalL = luckTotal + yearTotal;
+      const R = calcRValue(chart.finalTotal, totalL);
+      const fav = isLuckFavorable(chart, totalL);
+      const comment = getRComment(R, fav);
+
+      const absR = Math.abs(R);
+      const M = chart.finalTotal;
+      const sameSign = (M >= 0 && totalL >= 0) || (M < 0 && totalL < 0);
+      const mPrime = sameSign ? M * (1 + absR) : M * (1 - absR);
+      const shiftPct = Math.round(absR * 100);
+
+      const card = document.getElementById('simResultCard');
+      const cardTone = fav > 0 ? 'border-emerald-300 bg-emerald-50/70' : (fav < 0 ? 'border-rose-300 bg-rose-50/70' : 'border-slate-200 bg-slate-50');
+      card.className = `rounded-xl p-3.5 border space-y-2.5 ${cardTone}`;
+      card.innerHTML = `
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="rounded-lg bg-white/80 border border-slate-200/70 p-2">
+            <div class="text-[10px] text-slate-500">運程總分 (L)</div>
+            <div class="text-lg font-bold ${scoreClass(totalL)}">${fmtScore(totalL)}</div>
+            <div class="text-[10px] text-slate-500">${incY ? '大運+歲運' : '單看大運'}</div>
+          </div>
+          <div class="rounded-lg bg-white/80 border border-slate-200/70 p-2">
+            <div class="text-[10px] text-slate-500">相對衝擊 |R|</div>
+            <div class="text-lg font-bold ${fav > 0 ? 'text-emerald-800' : (fav < 0 ? 'text-rose-800' : 'text-slate-700')}">${absR.toFixed(2)}</div>
+            <div class="text-[10px] text-slate-500">${sameSign ? '加劇' : '緩和'} ${shiftPct}%</div>
+          </div>
+          <div class="rounded-lg bg-white/80 border border-slate-200/70 p-2">
+            <div class="text-[10px] text-slate-500">衝擊後 M'</div>
+            <div class="text-lg font-bold ${scoreClass(mPrime)}">${fmtScore(mPrime)}</div>
+            <div class="text-[10px] text-slate-500">原局 ${fmtScore(M)}</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between text-xs text-slate-600 pt-1">
+          <span>大運(${luckDisplayName})：<b class="${scoreClass(luckTotal)}">${fmtScore(luckTotal)}</b> ${incY ? `｜ 歲運(${state.simYearStem}${state.simYearBranch})：<b class="${scoreClass(yearTotal)}">${fmtScore(yearTotal)}</b>` : ''}</span>
+          <span class="font-bold ${fav > 0 ? 'text-emerald-900' : (fav < 0 ? 'text-rose-900' : 'text-slate-700')}">${comment}</span>
+        </div>
+      `;
+
+      const notes = [];
+      const spanTxt = isComb ? '這十年' : '這五年';
+      if (Math.abs(M) > 210) {
+        notes.push(`<b>格局順逆解讀：</b>原局屬從格（M=${fmtScore(M)}），此運令命身從 ${fmtScore(M)} 變動至 <b>M'=${fmtScore(mPrime)}</b>（${sameSign ? '順勢增強' : '逆勢削弱'} ${shiftPct}%），故為<b>${fav > 0 ? '順勢吉運' : (fav < 0 ? '逆勢惡運' : '平運')}</b>。`);
+      } else {
+        notes.push(`<b>衝擊後狀態 M'：</b>原局 M=${fmtScore(M)} 經此運衝擊後變為 <b>M'=${fmtScore(mPrime)}</b>，使原局${M >= 0 ? '身強' : '身弱'}之氣<b>${sameSign ? '加重' : '減輕'} ${shiftPct}%</b>；因 |R| 恆小於 1，大運不會改變原局身強身弱的本質。`);
+      }
+
+      const absLuck = Math.abs(luckTotal);
+      const absYear = Math.abs(yearTotal);
+      if (luckClashNote.includes('相沖') && absLuck < 1) {
+        notes.push(`<b>主導權移轉：</b>當值大運「${luckDisplayName}」受原局專氣沖至幾乎化零，${spanTxt}大運失力，<b>改由流年歲運當道</b>。`);
+      } else if (luckClashNote.includes('0.52')) {
+        notes.push(`<b>大運被合不化：</b>大運「${luckDisplayName}」部分被合扣減至 ×0.52，仍保留約五成力量（吉運減吉、惡運減惡，並非「平運」），惟流年歲運影響力相對放大。`);
+      } else if (incY) {
+        if (absLuck >= 40 && absLuck > absYear * 1.5) {
+          notes.push(`<b>大運強力主導：</b>大運得分達 ${fmtScore(luckTotal)}，遠高於歲運（${fmtScore(yearTotal)}），基本上主導${spanTxt}基調；若流年相反亦僅為減吉或小喘。`);
+        } else if (absYear > absLuck) {
+          notes.push(`<b>流年力量反超：</b>當年歲運得分（${fmtScore(yearTotal)}）大於當值大運（${fmtScore(luckTotal)}），該年吉凶體感會明顯偏向流年走勢。`);
+        } else {
+          notes.push(`<b>大運六成＋歲運四成：</b>大運（${fmtScore(luckTotal)}）與歲運（${fmtScore(yearTotal)}）共同作用，合計 L=${fmtScore(totalL)}。`);
+        }
+      }
+
+      const branchResCheck = isComb ? luckBranchRes : (state.simLuckType === 'branch' ? luckRes : null);
+      const branchCharCheck = isComb ? state.simLuckBranch : state.simLuckChar;
+      if (branchResCheck && branchResCheck.details && branchResCheck.details.length > 1) {
+        const hasPos = branchResCheck.details.some(d => d.total > 1);
+        const hasNeg = branchResCheck.details.some(d => d.total < -1);
+        if (hasPos && hasNeg) {
+          notes.push(`<span class="text-amber-800"><b>地支雜氣並見：</b></span>大運支「${branchCharCheck}」同時藏有正負五行之氣，即使整體為吉運仍難免夾雜波折；若其中忌氣透出原局天干，更可能使該步運勢的實際吉凶出現反轉。`);
+        }
+      }
+
+      const dmStem = chart.pillars[2].stem;
+      const dBranch = chart.pillars[2].branch;
+      const stemCharCheck = isComb ? (sw > 0 ? state.simLuckStem : '') : (state.simLuckType === 'stem' ? state.simLuckChar : '');
+      if (stemCharCheck && STEM_CLASH.has(stemCharCheck + dmStem)) {
+        notes.push(`<span class="text-rose-800"><b>干運沖日元：</b></span>大運干「${stemCharCheck}」與日元「${dmStem}」相沖，分數雖不扣減，但${spanTxt}命主較易衝動或有不智行為，吉運亦須自持，惡運更須謹慎。`);
+      }
+      if (incY) {
+        if (state.simYearStem === dmStem && state.simYearBranch === dBranch) {
+          notes.push(`<span class="text-rose-800"><b>流年日柱伏吟：</b></span>歲運「${state.simYearStem}${state.simYearBranch}」與日柱完全相同；伏吟未必一定傷身敗業，但若當年為忌運則易惡上加惡。`);
+        }
+        if (STEM_CLASH.has(state.simYearStem + dmStem) && SIX_CLASH[state.simYearBranch + dBranch]) {
+          notes.push(`<span class="text-rose-800"><b>流年天沖地沖：</b></span>歲運「${state.simYearStem}${state.simYearBranch}」同時沖擊日主與日支根基，縱在好運期間仍須提防突發變動。`);
+        }
+      }
+
+      let advice = '';
+      if (absR < 0.18 || fav === 0) {
+        advice = '平運守常：大運推力微弱，宜按部就班，重大決策以流年與實務條件為準。';
+      } else if (fav > 0 && absR >= 0.6) {
+        advice = '贏就谷（積極把握）：|R| ≥ 0.6 屬顯著突破運，適合推進事業、投資布局或爭取關鍵機會。';
+      } else if (fav > 0 && absR >= 0.5) {
+        advice = '穩步進取：|R| ≥ 0.5 屬中上吉運，環境助力明顯，可順勢擴展並累積實力。';
+      } else if (fav > 0) {
+        advice = '小吉蓄力：運程溫和向好，適合穩健耕耘、為下一個高峰運鋪路。';
+      } else if (absR >= 0.5) {
+        advice = '輸就縮（嚴守防線）：|R| ≥ 0.5 屬明顯逆運，建議保守為上，避免高風險冒進，並重讀書、養生與健康管理。';
+      } else {
+        advice = '小逆謹慎：偶有阻滯或小波折，宜控制風險、量力而為。';
+      }
+      notes.push(`<b>進退策略：</b>${advice}`);
+
+      document.getElementById('simReadingBox').innerHTML = `
+        <div class="font-bold text-slate-900 border-b border-slate-100 pb-1.5 flex items-center justify-between">
+          <span>大運與流年批命解讀</span>
+          <span class="text-[11px] font-normal text-slate-500">${isComb ? `十年合參模式（干${sw}/支${bw}）` : '依大運流年量化模型解讀'}</span>
+        </div>
+        <div class="space-y-1.5 text-slate-700">${notes.map(n => `<p>• ${n}</p>`).join('')}</div>
+      `;
+
+      document.getElementById('simDetailBadge').textContent = `合計 L = ${fmtScore(totalL)}`;
+      const rows = [];
+      const addRows = (srcLabel, char, resObj) => {
+        if (!resObj || !resObj.details) return;
+        resObj.details.forEach((d, idx) => {
+          const addHtml = d.adds.length === 0 ? '-' : d.adds.map(a => `<div class="text-[11px]">${a.text}: <span class="${scoreClass(a.val)}">${fmtScore(a.val)}</span></div>`).join('');
+          rows.push(`
+            <tr>
+              <td class="text-xs font-medium text-slate-600">${idx === 0 ? srcLabel : ''}</td>
+              <td class="font-serif-tc font-bold text-base">${idx === 0 ? char : ''}</td>
+              <td>${d.label}</td>
+              <td>${d.tg}</td>
+              <td class="${scoreClass(d.basePos)}">${fmtScore(d.basePos)}</td>
+              <td class="text-xs text-slate-600">${d.clashNote || '-'}</td>
+              <td>${addHtml}</td>
+              <td class="text-right ${scoreClass(d.total)}">${fmtScore(d.total)}</td>
+            </tr>
+          `);
+        });
+      };
+      if (isComb) {
+        if (luckStemRes) addRows(`大運干 (${sw})`, state.simLuckStem, luckStemRes);
+        if (luckBranchRes) addRows(`大運支 (${bw})`, state.simLuckBranch, luckBranchRes);
+      } else {
+        addRows('大運 (60)', state.simLuckChar, luckRes);
+      }
+      if (incY) {
+        addRows('歲干 (20)', state.simYearStem, yearStemRes);
+        addRows('歲支 (20)', state.simYearBranch, yearBranchRes);
+      }
+      document.getElementById('simDetailBody').innerHTML = rows.join('');
+    }
+
+    function switchMainTab(tab) {
+      const map = { chart: ['tabBtnChart','panelChart'], luck: ['tabBtnLuck','panelLuck'], save: ['tabBtnSave','panelSave'] };
+      for (const [k, [btnId, panelId]] of Object.entries(map)) {
+        const btn = document.getElementById(btnId);
+        const pan = document.getElementById(panelId);
+        if (k === tab) {
+          btn.classList.add('active');
+          btn.classList.remove('text-slate-600');
+          pan.classList.remove('hidden');
+        } else {
+          btn.classList.remove('active');
+          btn.classList.add('text-slate-600');
+          pan.classList.add('hidden');
+        }
+      }
+      if (tab === 'luck') renderLuckPanel(state.chartObj);
+      if (tab === 'save') { refreshAiReportPreview(); renderSavedTable(); }
+    }
+
+    // =========================================================================
+    // 5. 事件綁定
+    // =========================================================================
+    function bindEvents() {
+      document.getElementById('tabBtnChart').addEventListener('click', () => switchMainTab('chart'));
+      document.getElementById('tabBtnLuck').addEventListener('click', () => switchMainTab('luck'));
+
+      // Input mode switch
+      document.getElementById('inputModeDirectBtn').addEventListener('click', () => {
+        document.getElementById('directInputBox').classList.remove('hidden');
+        document.getElementById('solarInputBox').classList.add('hidden');
+        document.getElementById('inputModeDirectBtn').className = 'px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-slate-900 text-white';
+        document.getElementById('inputModeSolarBtn').className = 'px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200';
+      });
+      document.getElementById('inputModeSolarBtn').addEventListener('click', () => {
+        document.getElementById('solarInputBox').classList.remove('hidden');
+        document.getElementById('directInputBox').classList.add('hidden');
+        document.getElementById('inputModeSolarBtn').className = 'px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-slate-900 text-white';
+        document.getElementById('inputModeDirectBtn').className = 'px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200';
+      });
+
+      // Pillar direct selectors
+      document.querySelectorAll('.pillar-select').forEach(sel => {
+        sel.addEventListener('change', () => {
+          state.pillars = [
+            { stem: document.getElementById('yStem').value, branch: document.getElementById('yBranch').value },
+            { stem: document.getElementById('mStem').value, branch: document.getElementById('mBranch').value },
+            { stem: document.getElementById('dStem').value, branch: document.getElementById('dBranch').value },
+            { stem: document.getElementById('hStem').value, branch: document.getElementById('hBranch').value }
+          ];
+          state.activeCaseName = '自訂八字排盤';
+          renderAll();
+        });
+      });
+
+      // Solar convert button
+      document.getElementById('btnConvertSolar').addEventListener('click', () => {
+        const y = Math.max(1900, Math.min(2100, Number(document.getElementById('solYear').value) || 1990));
+        const m = Math.max(1, Math.min(12, Number(document.getElementById('solMonth').value) || 1));
+        const d = Math.max(1, Math.min(31, Number(document.getElementById('solDay').value) || 1));
+        const h = Math.max(0, Math.min(23, Number(document.getElementById('solHour').value) || 0));
+        const min = Math.max(0, Math.min(59, Number(document.getElementById('solMin').value) || 0));
+        const gender = document.getElementById('solGender').value;
+        const [lon, tz] = document.getElementById('citySelect').value.split(',').map(Number);
+        const useTS = document.getElementById('useTrueSolar').checked;
+
+        const out = solarToBazi(y, m, d, h, min, gender, lon, tz, useTS);
+        state.pillars = out.pillars;
+        state.luckDir = out.luckDir;
+        state.startLuckYear = out.startLuckYear;
+        state.activeCaseName = `西曆排盤 ${y}/${m}/${d}`;
+        document.getElementById('trueSolarInfo').textContent = useTS
+          ? `已校正 ${out.trueOffsetMin >= 0 ? '+' : ''}${out.trueOffsetMin} 分鐘 → 真太陽時 ${out.effTimeStr}`
+          : `未啟用真太陽時校正`;
+        syncPillarSelectors();
+        renderAll();
+      });
+
+      // Luck controls
+      document.getElementById('luckDirSelect').addEventListener('change', (e) => {
+        state.luckDir = Number(e.target.value);
+        renderLuckPanel(state.chartObj);
+      });
+      const combToggle = document.getElementById('luckCombineToggle');
+      if (combToggle) {
+        combToggle.addEventListener('change', (e) => {
+          const on = e.target.checked;
+          if (on && !state.luckCombineMode) {
+            state.selectedLuckIdx = Math.floor((state.selectedLuckIdx || 0) / 2);
+          } else if (!on && state.luckCombineMode) {
+            state.selectedLuckIdx = (state.selectedLuckIdx || 0) * 2;
+          }
+          state.luckCombineMode = on;
+          const tmpSteps = generateLuckSteps(state.chartObj);
+          const curSt = tmpSteps[state.selectedLuckIdx || 0] || tmpSteps[0];
+          if (curSt && curSt.pillar) {
+            state.simLuckStem = curSt.pillar[0];
+            state.simLuckBranch = curSt.pillar[1];
+          }
+          renderLuckPanel(state.chartObj);
+          refreshAiReportPreview();
+        });
+      }
+      const weightSlider = document.getElementById('luckStemWeightRange');
+      if (weightSlider) {
+        weightSlider.addEventListener('input', (e) => {
+          state.luckStemWeight = Number(e.target.value);
+          renderLuckPanel(state.chartObj);
+          refreshAiReportPreview();
+        });
+      }
+      document.getElementById('luckStartYear').addEventListener('change', (e) => {
+        state.startLuckYear = Number(e.target.value) || 1985;
+        renderLuckPanel(state.chartObj);
+      });
+
+      // Simulator controls
+      document.getElementById('simLuckType').addEventListener('change', (e) => {
+        state.simLuckType = e.target.value;
+        syncSimCharSelect();
+        renderSimulator(state.chartObj);
+      });
+      document.getElementById('simLuckChar').addEventListener('change', (e) => {
+        state.simLuckChar = e.target.value;
+        renderSimulator(state.chartObj);
+      });
+      document.getElementById('simYearStem').addEventListener('change', (e) => {
+        state.simYearStem = e.target.value;
+        renderSimulator(state.chartObj);
+      });
+      document.getElementById('simYearBranch').addEventListener('change', (e) => {
+        state.simYearBranch = e.target.value;
+        renderSimulator(state.chartObj);
+      });
+      document.getElementById('simIncludeYear').addEventListener('change', (e) => {
+        state.simIncludeYear = e.target.checked;
+        renderSimulator(state.chartObj);
+      });
+      document.getElementById('simQuickYear').addEventListener('change', (e) => {
+        const yr = Number(e.target.value) || 2026;
+        state.simYearStem = STEMS[((yr - 4) % 10 + 10) % 10];
+        state.simYearBranch = BRANCHES[((yr - 4) % 12 + 12) % 12];
+        document.getElementById('simYearStem').value = state.simYearStem;
+        document.getElementById('simYearBranch').value = state.simYearBranch;
+        renderSimulator(state.chartObj);
+      });
+    }
+
+
+    // =========================================================================
+    // 存盤管理與 AI 批命完整報告匯出模組
+    // =========================================================================
+    const STORAGE_KEY = 'bazi_quant_public_v1';
+    let toastTimer = null;
+    let pendingDeleteId = null;
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('已複製完整 AI 批命報告到剪貼簿！')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('已複製完整 AI 批命報告到剪貼簿！'); }
+      catch (e) { showToast('複製失敗，請手動全選下方報告文字複製'); }
+      document.body.removeChild(ta);
+    }
+
+    function downloadTextFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function buildAiPromptReport(chart) {
+      if (!chart) return '';
+      const name = (document.getElementById('saveNameInput')?.value || state.activeCaseName || '未命名命主').trim();
+      const note = (document.getElementById('saveNoteInput')?.value || '').trim();
+      const genderEl = document.getElementById('solGender');
+      const genderLabel = genderEl ? (genderEl.value === 'M' ? '男（乾造）' : '女（坤造）') : '未指定';
+      const cityEl = document.getElementById('citySelect');
+      const cityLabel = cityEl ? cityEl.options[cityEl.selectedIndex].text : '';
+      const trueSolarStr = document.getElementById('trueSolarInfo')?.textContent || '';
+      const birthStr = `${document.getElementById('solYear')?.value || ''}-${String(document.getElementById('solMonth')?.value || '').padStart(2,'0')}-${String(document.getElementById('solDay')?.value || '').padStart(2,'0')} ${String(document.getElementById('solHour')?.value || '').padStart(2,'0')}:${String(document.getElementById('solMin')?.value || '').padStart(2,'0')}`;
+
+      const pillarsText = chart.pillars.map((p, i) => `${POS_NAMES[i]}柱 ${p.stem}${p.branch}`).join(' ｜ ');
+      const absM = Math.abs(chart.finalTotal);
+      const reqL50 = round1(absM / Math.sqrt(3));
+      const reqL60 = round1(absM * 0.75);
+
+      const lines = [];
+      lines.push('# 八字量化五行力完整命盤數據（AI 批命專用報告）');
+      lines.push('');
+      lines.push('> **給 AI 的批斷指令**：你是一位精通傳統子平八字與量化五行力系統的命理分析師。以下所有量化分數（原局總分 M、大運與流年得分 L、相對衝擊值 R = L/√(M²+L²)、衝擊後狀態 M\u2032）皆已由精算引擎驗證，請**直接採用下列數據，不需重新加減**。請結合傳統十神、六親宮位、五行流通、調候病藥與局部「活火山」（喜神生惡神）觀點，針對命主需求進行深入、具體且務實的批命分析。');
+      lines.push('');
+      lines.push('## 一、基本資料與四柱八字');
+      lines.push(`- **稱呼**：${name}`);
+      lines.push(`- **性別**：${genderLabel}｜**大運排法**：${state.luckDir === 1 ? '順排' : '逆排'}｜**起運年**：${state.startLuckYear}`);
+      lines.push(`- **參考西曆**：${birthStr}（${cityLabel}）${trueSolarStr ? '｜' + trueSolarStr : ''}`);
+      lines.push(`- **八字四柱**：${pillarsText}`);
+      lines.push(`- **日元**：${chart.dmStem}（${chart.dmEl}）`);
+      lines.push(`- **原局沖合事件**：${chart.eventTags.length ? chart.eventTags.join('、') : '無明顯沖合變化'}`);
+      if (note) lines.push(`- **命主重點提問／備註**：${note}`);
+      lines.push('');
+      lines.push('## 二、本命量化總覽');
+      lines.push(`- **命局總得分 (M)**：**${fmtScore(chart.finalTotal)}**（天干 ${fmtScore(chart.stemSum)} ＋ 月令 ${fmtScore(chart.monthScore)} ＋ 年日時支 ${fmtScore(chart.otherBranchSum)}${chart.shaYinFlip ? ' ＋ 殺印轉正 ' + fmtScore(chart.shaYinFlip.delta) : ''}）`);
+      lines.push(`- **格局判定**：**${chart.pattern}**（界線：正格 |M|≤210、假從 210<|M|≤260、真從 |M|>260）`);
+      lines.push(`- **建議喜用神**：${chart.xiEls.join('、')}（${chart.xiNote}）`);
+      lines.push(`- **忌神**：${chart.jiEls.join('、')}（${chart.jiNote}）`);
+      lines.push(`- **突破運門檻**：運程總分需達約 **${reqL50} 分**（方向合喜神）可達 |R|=0.50 順遂運；達 **${reqL60} 分**可達 |R|=0.60 明顯突破運。`);
+      if (chart.chemNotes.length) lines.push(`- **系統提示**：${chart.chemNotes.join('；')}`);
+      lines.push('');
+      lines.push('### 原局干支計分明細');
+      lines.push('| 位置 | 干/支 | 藏干/化氣 | 十神 | 位調/比位調 | 沖合 | 得根/透干增值 | 總分 |');
+      lines.push('| :--- | :--- | :--- | :--- | :--- | :--- | :--- | ---: |');
+      [0,1,3].forEach(i => {
+        const s = chart.sStates[i];
+        const rTxt = s.roots.length ? s.roots.map(r => `${r.text}(${fmtScore(r.val)})`).join('、') : '-';
+        lines.push(`| ${POS_NAMES[i]}干 | ${s.stem} | ${s.isTransformed ? '化'+s.transEl : s.stem} | ${s.tg} | ${fmtScore(s.posScore)} | ${s.label || '-'} | ${rTxt} | ${fmtScore(s.totalScore)} |`);
+      });
+      [1,0,2,3].forEach(i => {
+        const b = chart.bStates[i];
+        b.details.forEach((d, di) => {
+          const tTxt = d.touList.length ? d.touList.map(t => `${t.text}(${fmtScore(t.val)})`).join('、') : '-';
+          lines.push(`| ${i===1?'月令':POS_NAMES[i]+'支'} | ${b.branch} | ${d.label} | ${d.tg} | ${fmtScore(d.basePos)} | ${di===0 ? (b.transLabel || b.clashCombLabel || '-') : ''} | ${tTxt} | ${fmtScore(d.total)} |`);
+        });
+      });
+      lines.push('');
+      const combHdr = state.luckCombineMode
+        ? `## 三、八步大運走勢（十年干支合參模式：干 ${state.luckStemWeight} 分＋支 ${60 - state.luckStemWeight} 分＝60 分）`
+        : '## 三、八步大運走勢（原書規則：每字管五年，基本 60 分）';
+      lines.push(combHdr);
+      lines.push('| 起迄年份 | 大運柱 | 當值干/支 | 大運得分 L | 相對衝擊 |R| | 吉凶 | 沖合與備註 |');
+      lines.push('| :--- | :--- | :--- | ---: | ---: | :--- | :--- |');
+      const steps = generateLuckSteps(chart);
+      steps.forEach(st => {
+        const lbl = st.type === 'combined' ? `合參(${st.stemWeight}/${st.branchWeight})` : `${st.type==='stem'?'干':'支'} ${st.char}`;
+        lines.push(`| ${st.years} | ${st.pillar} | ${lbl} | ${fmtScore(st.evalRes.total)} | ${Math.abs(st.R).toFixed(2)} | ${st.fav>0?'吉運':(st.fav<0?'惡運':'平運')} | ${st.evalRes.clashCombNote || '-'} |`);
+      });
+      lines.push('');
+
+      const yStart = Math.max(1900, Math.min(2100, Number(document.getElementById('aiYearStart')?.value) || 2023));
+      const yEnd = Math.max(yStart, Math.min(2100, Number(document.getElementById('aiYearEnd')?.value) || 2036));
+      lines.push(`## 四、流年逐年合參精算（${yStart}–${yEnd}）`);
+      lines.push('| 年份 | 流年 | 當值大運 | 運 L | 歲 L (干/支) | 總分 L | |R| | 衝擊後 M\u2032 | 吉凶 | 沖合與特殊事件 |');
+      lines.push('| :--- | :--- | :--- | ---: | :--- | ---: | ---: | ---: | :--- | :--- |');
+
+      for (let yr = yStart; yr <= yEnd; yr++) {
+        const st = steps.find(x => {
+          const [a, b] = x.years.split('–').map(Number);
+          return yr >= a && yr <= b;
+        }) || steps[steps.length - 1];
+        const yS = STEMS[((yr - 4) % 10 + 10) % 10];
+        const yB = BRANCHES[((yr - 4) % 12 + 12) % 12];
+        const luckRes = evalLuckStepWithExtras(st, chart, [{ branch: yB, name: '歲支' }], [{ stem: yS, rem: 1.0, name: '歲干' }]);
+        const lStemEx = st.type === 'stem'
+          ? [{ stem: st.char, rem: 1.0, name: '大運' }]
+          : (st.type === 'combined' && st.stemWeight > 0 ? [{ stem: st.stemChar, rem: 1.0, name: '大運干' }] : []);
+        const lBrEx = st.type === 'branch'
+          ? [{ branch: st.char, name: '大運' }]
+          : (st.type === 'combined' && st.branchWeight > 0 ? [{ branch: st.branchChar, name: '大運支' }] : []);
+        const ysRes = evaluateDynamicStem(yS, 20, chart, [{ branch: yB, name: '歲支' }, ...lBrEx], lStemEx);
+        const ybRes = evaluateDynamicBranch(yB, 20, chart, [{ stem: yS, rem: 1.0, name: '歲干' }, ...lStemEx], lBrEx);
+        const yTot = ysRes.total + ybRes.total;
+        const totL = luckRes.total + yTot;
+        const R = calcRValue(chart.finalTotal, totL);
+        const fav = isLuckFavorable(chart, totL);
+        const sameSign = (chart.finalTotal >= 0 && totL >= 0) || (chart.finalTotal < 0 && totL < 0);
+        const mPrime = sameSign ? chart.finalTotal * (1 + Math.abs(R)) : chart.finalTotal * (1 - Math.abs(R));
+        const flags = [];
+        const luckStemChk = st.type === 'stem' ? st.char : (st.type === 'combined' && st.stemWeight > 0 ? st.stemChar : '');
+        if (luckStemChk && STEM_CLASH.has(luckStemChk + chart.dmStem)) flags.push('干運沖日元');
+        if (yS === chart.dmStem && yB === chart.pillars[2].branch) flags.push('日柱伏吟');
+        if (STEM_CLASH.has(yS + chart.dmStem) && SIX_CLASH[yB + chart.pillars[2].branch]) flags.push('天沖地沖');
+        if (luckRes.clashCombNote) flags.push('運:' + luckRes.clashCombNote);
+        if (ysRes.clashCombNote) flags.push('歲干:' + ysRes.clashCombNote);
+        if (ybRes.clashCombNote) flags.push('歲支:' + ybRes.clashCombNote);
+        const luckTag = st.type === 'combined' ? `${st.pillar}(${st.stemWeight}/${st.branchWeight})` : `${st.pillar}(${st.type==='stem'?'干':'支'}${st.char})`;
+        lines.push(`| ${yr} | ${yS}${yB} | ${luckTag} | ${fmtScore(luckRes.total)} | ${fmtScore(yTot)} (${fmtScore(ysRes.total)}/${fmtScore(ybRes.total)}) | ${fmtScore(totL)} | ${Math.abs(R).toFixed(2)} | ${fmtScore(mPrime)} | ${fav>0?'吉':(fav<0?'惡':'平')} | ${flags.length ? flags.join('；') : '-'} |`);
+      }
+
+      lines.push('');
+      lines.push('## 五、請 AI 協助批斷的重點');
+      lines.push(note ? `1. 優先回應命主指定問題：${note}` : '1. 綜合解讀整體格局、性格特質與先天強弱層次。');
+      lines.push('2. 檢核用神實務取法（是否須提防局部過旺／喜神生惡神或調候問題）。');
+      lines.push('3. 結合近幾年流年做簡要復盤，並針對未來十年給出事業、財運與健康節奏的具體進退建議。');
+
+      return lines.join('\n');
+    }
+
+    function refreshAiReportPreview() {
+      const ta = document.getElementById('aiReportPreview');
+      if (ta && state.chartObj) {
+        ta.value = buildAiPromptReport(state.chartObj);
+      }
+    }
+
+
+    function loadSavedRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        state.savedRecords = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        state.savedRecords = [];
+      }
+      renderSavedTable();
+    }
+
+    function persistSaveRecord(rec) {
+      const idx = state.savedRecords.findIndex(r => r.id === rec.id);
+      if (idx >= 0) state.savedRecords[idx] = rec;
+      else state.savedRecords.unshift(rec);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedRecords)); } catch (e) {}
+      renderSavedTable();
+      showToast('已儲存命盤至本機：' + rec.name);
+    }
+
+    function persistDeleteRecord(id) {
+      state.savedRecords = state.savedRecords.filter(r => r.id !== id);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedRecords)); } catch (e) {}
+      renderSavedTable();
+      showToast('已刪除該筆命盤紀錄');
+    }
+
+
+    function renderSavedTable() {
+      const tbody = document.getElementById('savedTableBody');
+      const badge = document.getElementById('savedCountBadge');
+      if (!tbody) return;
+      const q = (document.getElementById('recordSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = (state.savedRecords || []).filter(r => {
+        if (!q) return true;
+        return (r.name || '').toLowerCase().includes(q) || (r.note || '').toLowerCase().includes(q) || (r.pillarsText || '').includes(q);
+      });
+      if (badge) badge.textContent = `${filtered.length} 筆`;
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center text-slate-400 py-6">尚無儲存的命盤紀錄。請在上方輸入名稱後點選「儲存目前命盤」。</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="font-semibold text-slate-800">
+            <div>${r.name}</div>
+            <div class="text-[10px] text-slate-400 font-normal">${r.updatedAt || ''}</div>
+          </td>
+          <td class="font-serif-tc text-base tracking-wide">${r.pillarsText || (r.pillars ? r.pillars.map(p=>p.stem+p.branch).join(' ') : '')}</td>
+          <td class="text-xs text-slate-600">${r.gender === 'M' ? '男' : '女'}｜${r.birthSolar || '-'}</td>
+          <td class="text-right ${scoreClass(Number(r.M || 0))}">${fmtScore(Number(r.M || 0))}</td>
+          <td class="text-xs font-medium text-slate-700">${r.pattern || '-'}</td>
+          <td class="text-xs text-slate-500 max-w-[180px] truncate" title="${(r.note || '').replace(/"/g, '&quot;')}">${r.note || '-'}</td>
+          <td class="text-center whitespace-nowrap space-x-1">
+            <button type="button" data-load-rec="${r.id}" class="rec-load-btn px-2 py-1 rounded bg-slate-900 hover:bg-slate-700 text-white text-xs font-medium transition">載入</button>
+            <button type="button" data-ai-rec="${r.id}" class="rec-ai-btn px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition">複製AI報告</button>
+            <button type="button" data-del-rec="${r.id}" class="rec-del-btn px-2 py-1 rounded ${pendingDeleteId === r.id ? 'bg-rose-600 text-white' : 'bg-rose-50 hover:bg-rose-100 text-rose-700'} text-xs font-medium transition">${pendingDeleteId === r.id ? '確定刪除?' : '刪除'}</button>
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('.rec-load-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rec = state.savedRecords.find(x => x.id === btn.dataset.loadRec);
+          if (!rec) return;
+          applySavedRecord(rec);
+          switchMainTab('chart');
+          showToast('已載入命盤：' + rec.name);
+        });
+      });
+      tbody.querySelectorAll('.rec-ai-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rec = state.savedRecords.find(x => x.id === btn.dataset.aiRec);
+          if (!rec) return;
+          applySavedRecord(rec);
+          const rpt = buildAiPromptReport(state.chartObj);
+          copyTextSafe(rpt);
+        });
+      });
+      tbody.querySelectorAll('.rec-del-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.delRec;
+          if (pendingDeleteId === id) {
+            pendingDeleteId = null;
+            persistDeleteRecord(id);
+          } else {
+            pendingDeleteId = id;
+            renderSavedTable();
+            setTimeout(() => {
+              if (pendingDeleteId === id) {
+                pendingDeleteId = null;
+                renderSavedTable();
+              }
+            }, 3500);
+          }
+        });
+      });
+    }
+
+    function applySavedRecord(rec) {
+      if (rec.pillars && rec.pillars.length === 4) {
+        state.pillars = rec.pillars.map(p => ({ stem: p.stem, branch: p.branch }));
+      }
+      state.luckDir = Number(rec.luckDir) || 1;
+      state.startLuckYear = Number(rec.startLuckYear) || 1990;
+      state.activeCaseName = rec.name || '';
+      if (rec.gender && document.getElementById('solGender')) document.getElementById('solGender').value = rec.gender;
+      if (document.getElementById('saveNameInput')) document.getElementById('saveNameInput').value = rec.name || '';
+      if (document.getElementById('saveNoteInput')) document.getElementById('saveNoteInput').value = rec.note || '';
+      if (rec.birthSolar && /^\d{4}-\d{2}-\d{2}/.test(rec.birthSolar)) {
+        const parts = rec.birthSolar.split(/[\s:-]/);
+        if (parts.length >= 5) {
+          document.getElementById('solYear').value = Number(parts[0]);
+          document.getElementById('solMonth').value = Number(parts[1]);
+          document.getElementById('solDay').value = Number(parts[2]);
+          document.getElementById('solHour').value = Number(parts[3]);
+          document.getElementById('solMin').value = Number(parts[4]);
+        }
+      }
+      syncPillarSelectors();
+      renderAll();
+      refreshAiReportPreview();
+    }
+
+    function collectCurrentRecord() {
+      const chart = state.chartObj;
+      const nameInput = document.getElementById('saveNameInput');
+      const noteInput = document.getElementById('saveNoteInput');
+      const name = (nameInput?.value || state.activeCaseName || ('命盤 ' + chart.pillars.map(p=>p.stem+p.branch).join(''))).trim();
+      const note = (noteInput?.value || '').trim();
+      const birthSolar = `${document.getElementById('solYear')?.value || ''}-${String(document.getElementById('solMonth')?.value || '').padStart(2,'0')}-${String(document.getElementById('solDay')?.value || '').padStart(2,'0')} ${String(document.getElementById('solHour')?.value || '').padStart(2,'0')}:${String(document.getElementById('solMin')?.value || '').padStart(2,'0')}`;
+      const cityEl = document.getElementById('citySelect');
+      const now = new Date();
+      const updatedAt = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      return {
+        id: 'rec_' + Date.now(),
+        updatedAt,
+        name,
+        gender: document.getElementById('solGender')?.value || 'M',
+        birthSolar,
+        cityLabel: cityEl ? cityEl.options[cityEl.selectedIndex].text : '',
+        pillars: chart.pillars.map(p => ({ stem: p.stem, branch: p.branch })),
+        pillarsText: chart.pillars.map(p => p.stem + p.branch).join(' '),
+        luckDir: state.luckDir,
+        startLuckYear: state.startLuckYear,
+        mode: state.mode,
+        enableShaYin: state.enableShaYin,
+        M: chart.finalTotal,
+        pattern: chart.pattern,
+        note,
+        aiReport: buildAiPromptReport(chart)
+      };
+    }
+
+    function bindSaveAndAiEvents() {
+      document.getElementById('tabBtnSave')?.addEventListener('click', () => switchMainTab('save'));
+      document.getElementById('btnQuickSave')?.addEventListener('click', () => {
+        switchMainTab('save');
+        document.getElementById('saveNameInput')?.focus();
+      });
+      document.getElementById('btnQuickCopyAi')?.addEventListener('click', () => {
+        const rpt = buildAiPromptReport(state.chartObj);
+        copyTextSafe(rpt);
+      });
+      document.getElementById('btnSaveRecord')?.addEventListener('click', () => {
+        const rec = collectCurrentRecord();
+        persistSaveRecord(rec);
+      });
+      document.getElementById('btnCopyAiReport')?.addEventListener('click', () => {
+        refreshAiReportPreview();
+        copyTextSafe(document.getElementById('aiReportPreview').value);
+      });
+      document.getElementById('btnDownloadAiReport')?.addEventListener('click', () => {
+        refreshAiReportPreview();
+        const name = (document.getElementById('saveNameInput')?.value || state.activeCaseName || 'bazi_report').replace(/[\\/:*?"<>|\s]+/g, '_');
+        downloadTextFile(`${name}_AI批命數據.md`, document.getElementById('aiReportPreview').value, 'text/markdown;charset=utf-8');
+        showToast('已下載 AI 批命數據檔 (.md)');
+      });
+      document.getElementById('btnRefreshAiReport')?.addEventListener('click', () => {
+        refreshAiReportPreview();
+        showToast('已更新報告流年區間');
+      });
+      document.getElementById('recordSearchInput')?.addEventListener('input', () => renderSavedTable());
+      document.getElementById('btnExportJson')?.addEventListener('click', () => {
+        const jsonStr = JSON.stringify(state.savedRecords || [], null, 2);
+        downloadTextFile('bazi_saved_charts_backup.json', jsonStr, 'application/json;charset=utf-8');
+        showToast('已匯出全部命盤備份 (.json)');
+      });
+      document.getElementById('inputImportJson')?.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const arr = JSON.parse(String(reader.result || '[]'));
+            if (!Array.isArray(arr)) throw new Error('格式錯誤');
+            const existingIds = new Set((state.savedRecords || []).map(x => x.id));
+            let added = 0;
+            arr.forEach(item => {
+              if (item && item.pillars && item.pillars.length === 4) {
+                if (!item.id || existingIds.has(item.id)) item.id = 'rec_' + Date.now() + '_' + Math.floor(Math.random()*1000);
+                persistSaveRecord(item);
+                added++;
+              }
+            });
+            showToast(`已成功匯入 ${added} 筆命盤紀錄`);
+          } catch (err) {
+            showToast('JSON 備份檔格式不正確，無法匯入');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initSelectors();
+      bindEvents();
+      bindSaveAndAiEvents();
+      renderAll();
+      loadSavedRecords();
+    });
+  </script>
+</body>
+</html>
